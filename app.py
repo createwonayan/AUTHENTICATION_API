@@ -1,3 +1,4 @@
+import uvicorn
 from fastapi import FastAPI, status
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -26,3 +27,6 @@ async def health():
 
 app.include_router(auth_route)
 app.include_router(page_route)
+
+if __name__ == '__main__':
+    uvicorn.run(app)
