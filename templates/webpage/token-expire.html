@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Session Expired — MyApp</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+    :root {
+      --bg:           #0f0f11;
+      --surface:      #1a1a20;
+      --surface-deep: #111116;
+      --border:       #2a2a35;
+      --border-soft:  #1e1e28;
+      --text:         #f0f0f8;
+      --muted:        #8b8b9e;
+      --faint:        #4a4a5a;
+      --indigo:       #6366f1;
+      --indigo-light: #818cf8;
+      --success:      #34d399;
+      --danger:       #f87171;
+      --purple:       #a78bfa;
+      --radius-card:  20px;
+      --radius-btn:   12px;
+    }
+
+    body {
+      background:var(--bg);
+      font-family:'DM Sans',sans-serif;
+      min-height:100vh;
+      display:flex; flex-direction:column;
+      align-items:center; justify-content:center;
+      padding:40px 16px;
+      overflow:hidden; color:var(--text);
+    }
+
+    /* Ambient glow — purple for token expired */
+    body::before {
+      content:'';
+      position:fixed; top:-160px; left:50%;
+      transform:translateX(-50%);
+      width:640px; height:520px;
+      background:radial-gradient(ellipse,rgba(167,139,250,0.09) 0%,transparent 68%);
+      pointer-events:none; z-index:0;
+    }
+    body::after {
+      content:'';
+      position:fixed; inset:0;
+      background-image:
+        linear-gradient(rgba(167,139,250,0.025) 1px,transparent 1px),
+        linear-gradient(90deg,rgba(167,139,250,0.025) 1px,transparent 1px);
+      background-size:48px 48px;
+      pointer-events:none; z-index:0;
+    }
+
+    /* Floating sand particles */
+    .particles { position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; }
+    .particle {
+      position:absolute; border-radius:50%;
+      background:rgba(167,139,250,0.25);
+      animation:float-p linear infinite;
+    }
+    @keyframes float-p {
+      0%   { transform:translateY(100vh) rotate(0deg) scale(0); opacity:0; }
+      10%  { opacity:1; }
+      90%  { opacity:0.3; }
+      100% { transform:translateY(-10vh) rotate(180deg) scale(1); opacity:0; }
+    }
+
+    /* Layout */
+    .wrapper {
+      width:100%; max-width:460px;
+      position:relative; z-index:1;
+      animation:fadeUp .55s cubic-bezier(.22,1,.36,1) both;
+    }
+    @keyframes fadeUp {
+      from { opacity:0; transform:translateY(22px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+
+    /* Logo */
+    .logo-row { text-align:center; margin-bottom:28px; }
+    .logo { display:inline-flex; align-items:center; gap:10px; text-decoration:none; }
+    .logo-mark {
+      width:34px; height:34px;
+      background:linear-gradient(135deg,#6366f1,#a78bfa);
+      border-radius:9px; flex-shrink:0;
+    }
+    .logo-name {
+      font-family:'DM Serif Display',serif;
+      font-size:21px; color:#fff; letter-spacing:-0.3px;
+    }
+
+    /* Card */
+    .card {
+      background:var(--surface);
+      border-radius:var(--radius-card);
+      border:1px solid var(--border);
+      overflow:hidden;
+    }
+
+    /* Card header — purple tint */
+    .card-header {
+      background:linear-gradient(135deg,#1a1030 0%,var(--surface) 68%);
+      padding:44px 40px 36px;
+      text-align:center; position:relative;
+    }
+    .card-header::after {
+      content:'';
+      position:absolute; inset:0;
+      background:radial-gradient(ellipse at 50% 0%,rgba(167,139,250,0.08) 0%,transparent 68%);
+      pointer-events:none;
+    }
+
+    /* Status badge */
+    .status-badge {
+      display:inline-flex; align-items:center; gap:6px;
+      background:rgba(167,139,250,0.10);
+      border:1px solid rgba(167,139,250,0.22);
+      border-radius:99px; padding:4px 14px;
+      font-size:12px; font-weight:500; color:var(--purple);
+      margin-bottom:20px; letter-spacing:.3px;
+      position:relative; z-index:1;
+    }
+    .badge-dot {
+      width:6px; height:6px; border-radius:50%;
+      background:var(--purple);
+      animation:blink 1.6s ease infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0.2;} }
+
+    /* Icon wrap — hourglass with sand animation */
+    .icon-wrap {
+      display:inline-flex; align-items:center; justify-content:center;
+      width:68px; height:68px;
+      background:linear-gradient(135deg,rgba(167,139,250,.15),rgba(167,139,250,.06));
+      border:1px solid rgba(167,139,250,.28);
+      border-radius:17px; margin-bottom:22px;
+      position:relative; z-index:1;
+      animation:pulse-purple 2.8s ease infinite;
+    }
+    @keyframes pulse-purple {
+      0%,100%{box-shadow:0 0 0 0 rgba(167,139,250,0);}
+      50%    {box-shadow:0 0 0 10px rgba(167,139,250,.07);}
+    }
+
+    /* Sand drop animation inside hourglass */
+    .sand-drop {
+      animation:sand 2s ease infinite;
+      transform-origin:12px 12px;
+    }
+    @keyframes sand {
+      0%,100%{opacity:1;transform:translateY(0);}
+      50%    {opacity:.4;transform:translateY(2px);}
+    }
+
+    /* Error code */
+    .error-code {
+      display:inline-block;
+      font-family:'DM Serif Display',serif;
+      font-size:72px; line-height:1;
+      background:linear-gradient(135deg,#a78bfa,#7c3aed);
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+      margin-bottom:16px;
+      position:relative; z-index:1;
+    }
+
+    .card-header h1 {
+      font-family:'DM Serif Display',serif;
+      font-size:26px; color:var(--text);
+      letter-spacing:-0.4px; margin-bottom:8px;
+      position:relative; z-index:1;
+    }
+    .card-header p {
+      font-size:14px; color:var(--muted);
+      line-height:1.65; max-width:320px; margin:0 auto;
+      position:relative; z-index:1;
+    }
+
+    /* Card body */
+    .card-body { padding:32px 40px 36px; }
+
+    /* Countdown timer display */
+    .token-expired-box {
+      background:var(--surface-deep);
+      border:1px solid var(--border-soft);
+      border-radius:12px; padding:16px 18px;
+      margin-bottom:10px;
+      display:flex; align-items:center; gap:14px;
+    }
+    .token-expired-icon {
+      width:40px; height:40px; border-radius:10px; flex-shrink:0;
+      display:flex; align-items:center; justify-content:center;
+      background:rgba(167,139,250,.10);
+      border:1px solid rgba(167,139,250,.20);
+    }
+    .token-meta { flex:1; }
+    .token-meta strong {
+      display:block; font-size:13px; font-weight:600; color:var(--text); margin-bottom:3px;
+    }
+    .token-meta span { font-size:12px; color:var(--muted); }
+    .token-pill {
+      background:rgba(248,113,113,.10);
+      border:1px solid rgba(248,113,113,.20);
+      border-radius:6px; padding:3px 8px;
+      font-size:11px; font-weight:600; color:var(--danger);
+      white-space:nowrap;
+    }
+
+    /* Info rows */
+    .info-row {
+      display:flex; align-items:center; gap:14px;
+      padding:14px 16px;
+      background:var(--surface-deep);
+      border:1px solid var(--border-soft);
+      border-radius:12px; margin-bottom:10px;
+    }
+    .info-icon {
+      width:36px; height:36px; border-radius:9px;
+      display:flex; align-items:center; justify-content:center; flex-shrink:0;
+    }
+    .info-icon.purple { background:rgba(167,139,250,.10); border:1px solid rgba(167,139,250,.20); }
+    .info-icon.indigo { background:rgba(99,102,241,.10);  border:1px solid rgba(99,102,241,.20); }
+    .info-text strong { display:block; font-size:13px; font-weight:600; color:var(--text); margin-bottom:2px; }
+    .info-text span   { font-size:12px; color:var(--muted); }
+
+    .divider { height:1px; background:var(--border-soft); margin:24px 0; }
+
+    /* Primary button */
+    .primary-btn {
+      display:flex; align-items:center; justify-content:center; gap:8px;
+      width:100%; padding:15px;
+      background:linear-gradient(135deg,#6366f1,#818cf8);
+      border:none; border-radius:var(--radius-btn);
+      color:#fff; font-family:'DM Sans',sans-serif;
+      font-size:16px; font-weight:600; cursor:pointer;
+      text-decoration:none; margin-bottom:12px;
+      transition:opacity .2s, transform .15s, box-shadow .2s;
+    }
+    .primary-btn:hover {
+      opacity:.92; transform:translateY(-1px);
+      box-shadow:0 8px 24px rgba(99,102,241,.3);
+    }
+
+    /* Secondary button */
+    .secondary-btn {
+      display:flex; align-items:center; justify-content:center; gap:8px;
+      width:100%; padding:14px;
+      background:transparent; border:1px solid var(--border);
+      border-radius:var(--radius-btn); color:var(--muted);
+      font-family:'DM Sans',sans-serif; font-size:15px; font-weight:500;
+      cursor:pointer; text-decoration:none;
+      transition:border-color .2s, color .2s, transform .15s;
+    }
+    .secondary-btn:hover {
+      border-color:#3a3a50; color:var(--text);
+      transform:translateY(-1px);
+    }
+
+    /* Resend section */
+    .resend-wrap { text-align:center; margin-top:20px; }
+    .resend-wrap p { font-size:13px; color:var(--faint); }
+    .resend-btn {
+      background:none; border:none; color:var(--indigo-light);
+      font-family:'DM Sans',sans-serif; font-size:13px; font-weight:500;
+      cursor:pointer; padding:0; transition:opacity .2s;
+    }
+    .resend-btn:hover { opacity:.8; }
+    .resend-btn:disabled { color:var(--faint); cursor:default; }
+
+    .sent-notice {
+      display:none; align-items:center; justify-content:center; gap:6px;
+      margin-top:14px; padding:10px 16px;
+      background:rgba(52,211,153,.08); border:1px solid rgba(52,211,153,.20);
+      border-radius:10px; font-size:13px; color:var(--success);
+      animation:fadeUp .3s ease;
+    }
+    .sent-notice.show { display:flex; }
+    @keyframes fadeUp {
+      from { opacity:0; transform:translateY(8px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+
+    /* Card footer */
+    .card-footer {
+      border-top:1px solid var(--border-soft);
+      padding:18px 40px; text-align:center;
+    }
+    .card-footer p { font-size:12px; color:var(--faint); }
+    .card-footer a { color:#5a5a7a; text-decoration:none; }
+    .card-footer a:hover { color:var(--muted); }
+
+    @media (max-width:500px) {
+      .card-header,.card-body,.card-footer { padding-left:24px; padding-right:24px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="particles" id="particles"></div>
+
+  <div class="wrapper">
+    <div class="logo-row">
+      <a href="#" class="logo">
+        <div class="logo-mark"></div>
+        <span class="logo-name">MyApp</span>
+      </a>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="status-badge">
+          <span class="badge-dot"></span>
+          Token Expired
+        </div>
+
+        <div class="icon-wrap">
+          <!-- Hourglass icon -->
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
+            <path d="M6 2h12M6 22h12" stroke="#a78bfa" stroke-width="1.75" stroke-linecap="round"/>
+            <path d="M7 2v4l5 5-5 5v4M17 2v4l-5 5 5 5v4"
+                  stroke="#a78bfa" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle class="sand-drop" cx="12" cy="14" r="1.5" fill="#a78bfa" opacity=".7"/>
+          </svg>
+        </div>
+
+        <div class="error-code">401</div>
+        <h1>Your token has expired</h1>
+        <p>The authentication token is no longer valid. Tokens expire after a set period for your security.</p>
+      </div>
+
+      <div class="card-body">
+
+        <!-- Token status box -->
+        <div class="token-expired-box">
+          <div class="token-icon" style="width:40px;height:40px;border-radius:10px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:rgba(167,139,250,.10);border:1px solid rgba(167,139,250,.20);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                 stroke="#a78bfa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 2H3v16h5l3 3 3-3h7V2z"/>
+              <line x1="9" y1="9" x2="9" y2="9.01"/>
+              <line x1="15" y1="9" x2="15" y2="9.01"/>
+              <line x1="9" y1="13" x2="15" y2="13"/>
+            </svg>
+          </div>
+          <div class="token-meta">
+            <strong>JWT Bearer Token</strong>
+            <span>This token has passed its expiry time and can no longer be used.</span>
+          </div>
+          <span class="token-pill">Expired</span>
+        </div>
+
+        <div class="info-row">
+          <div class="info-icon purple">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                 stroke="#a78bfa" stroke-width="2" stroke-linecap="round">
+              <circle cx="12" cy="12" r="10"/>
+              <polyline points="12 6 12 12 16 14"/>
+            </svg>
+          </div>
+          <div class="info-text">
+            <strong>Why did this happen?</strong>
+            <span>Tokens expire automatically to keep your account secure against replay attacks.</span>
+          </div>
+        </div>
+
+        <div class="info-row">
+          <div class="info-icon indigo">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                 stroke="#818cf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23 4v6h-6M1 20v-6h6"/>
+              <path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/>
+            </svg>
+          </div>
+          <div class="info-text">
+            <strong>How to fix it</strong>
+            <span>Sign in again to receive a fresh token, or request a new link if available.</span>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <a href="#" class="primary-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4"/>
+            <polyline points="10 17 15 12 10 7"/>
+            <line x1="15" y1="12" x2="3" y2="12"/>
+          </svg>
+          Sign in again
+        </a>
+
+        <a href="#" class="secondary-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+            <polyline points="9 22 9 12 15 12 15 22"/>
+          </svg>
+          Go to home page
+        </a>
+
+        <div class="resend-wrap">
+          <p>
+            Need a new invite link?&nbsp;
+            <button class="resend-btn" id="resendBtn" onclick="startResend()">Request one</button>
+            <span id="countdown" style="display:none;color:var(--faint)">
+              &nbsp;in <span id="timer">30</span>s
+            </span>
+          </p>
+          <div class="sent-notice" id="sentNotice">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+                 stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+            New link sent — check your inbox
+          </div>
+        </div>
+      </div>
+
+      <div class="card-footer">
+        <p>Having trouble? <a href="#">Contact support</a> &middot; <a href="#">Privacy policy</a></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* Particles */
+    const c = document.getElementById('particles');
+    for (let i = 0; i < 20; i++) {
+      const p = document.createElement('div');
+      const sz = Math.random() > 0.6 ? 3 : 2;
+      p.className = 'particle';
+      p.style.cssText = `left:${Math.random()*100}vw;width:${sz}px;height:${sz}px;animation-duration:${7+Math.random()*10}s;animation-delay:${Math.random()*12}s;opacity:${Math.random()*.5+.15}`;
+      c.appendChild(p);
+    }
+
+    /* Resend cooldown */
+    let busy = false;
+    function startResend() {
+      if (busy) return; busy = true;
+      const btn = document.getElementById('resendBtn');
+      const cd  = document.getElementById('countdown');
+      const tm  = document.getElementById('timer');
+      const snt = document.getElementById('sentNotice');
+      btn.disabled = true; cd.style.display = 'inline';
+      snt.classList.add('show');
+      let s = 30; tm.textContent = s;
+      const iv = setInterval(() => {
+        s--; tm.textContent = s;
+        if (s <= 0) {
+          clearInterval(iv); btn.disabled = false;
+          cd.style.display = 'none'; snt.classList.remove('show'); busy = false;
+        }
+      }, 1000);
+    }
+  </script>
+</body>
+</html>

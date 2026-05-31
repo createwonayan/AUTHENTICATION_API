@@ -1,0 +1,47 @@
+from fastapi import APIRouter, Depends, Query, HTTPException
+from fastapi.responses import HTMLResponse
+
+from core.database import DBConn
+from core.logger import logger
+from services.token import AccessTokenService
+
+router = APIRouter(prefix="/pages/auth", tags=['AUTH PAGES'])
+VALID_PURPOSES = {"signup", "forgot_password"}
+
+def _load_html(path: str) -> str:
+    with open(path, "r") as f:
+        return f.read()
+
+
+class HTMLException(HTTPException):
+    def __init__(self, html_path: str, status_code: int):
+        self.html_path = html_path
+        super().__init__(status_code=status_code)
+
+def validate_token(purpose, file_name):
+    def wrapper(token: str = Query()) :
+        try:
+            logger.info(token)
+            payload = AccessTokenService.validated_set_password_token(token=token,dbConn=DBConn(),purpose=purpose)
+            logger.info(f"PAYLOAD::{payload}")
+
+            if not payload or payload.get("purpose") not in VALID_PURPOSES:
+                return HTMLResponse(content=_load_html('templates/webpage/unauthorized.html'),status_code=401)
+        except Exception as err:
+            logger.exception(f"Token Expire:")
+            return HTMLResponse(content=_load_html("templates/webpage/token-expire.html"), status_code=401)
+        return HTMLResponse(
+            content=_load_html(f"templates/webpage/{file_name}"),
+            status_code=200,
+        )
+    return wrapper
+
+
+
+@router.get("/setpassword")
+async def set_password_page(token: str = Depends(validate_token('signup','set_password.html'))):
+    return token
+
+@router.get("/reset-password")
+async def reset_password(token: str = Depends(validate_token('forgot_password','reset_password.html'))):
+    return token
