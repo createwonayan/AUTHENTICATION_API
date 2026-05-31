@@ -6,9 +6,8 @@ readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "aiosmtplib>=5.1.0",
-    "dotenv>=0.9.9",
+    "python-dotenv>=1.2.2",
     "fastapi>=0.136.1",
-    "logging>=0.4.9.6",
     "pydantic>=2.13.4",
     "psycopg2-binary>=2.9.10",
     "sqlalchemy>=2.0.49",
