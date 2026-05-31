@@ -58,4 +58,4 @@ class JWTConfig:
     ACCESS_TOKEN_EXPIRE_MINUTES:int = int(os.environ.get("JWTTOKENEXPIRATIONMINUTES", 30))
     REFRESH_TOKEN_EXPIRE_MINUTES:int = int(os.environ.get("JWTREFRESHTOKENEXPIRATIONMINUTES", 15))
 
-EMAIL_VERIFICATION_BASEURL ='http://127.0.0.1:8000/pages/auth'
+EMAIL_VERIFICATION_BASEURL ='https://authentication-five-indol.vercel.app/pages/auth'
