@@ -40,7 +40,7 @@ class SMTPConfig:
     EMAIL:str = os.environ.get("SMTPEMAIL")
     PASSWORD:str = os.environ.get("SMTPPASSWORD")
     HOST:str = os.environ.get("SMTPHOST")
-    PORT:int = int(os.environ.get("SMTPPORT"))
+    PORT:int = int(os.environ.get("SMTPPORT", 587))
     TIMEOUT:int = 10
 
 
