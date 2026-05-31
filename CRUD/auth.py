@@ -16,7 +16,7 @@ from (
 select email as user_email,
       'active' as user_status
  from auth_views.user_profile
-where email = %s
+where  phone = %s or email = %s
 union all
 select email as user_email,
       'pending' as user_status
@@ -25,7 +25,7 @@ where email = %s
   and not exists (
   select 1
     from auth_views.user_profile up
-   where up.email = pending_user.email
+   where (up.email = pending_user.email) or (up.phone = pending_user.phone)
 )
 union all
 select %s as user_email,

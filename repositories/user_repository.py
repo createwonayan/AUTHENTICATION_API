@@ -10,8 +10,8 @@ from core.logger import  logger
 class UserRepository:
     # ------------------------SIGN UP------------------------
     @staticmethod
-    def check_user_status(dbConn:DBConn,*,email:str):
-        variables = tuple([email]*3)
+    def check_user_status(dbConn:DBConn,*,email:str,phone:str):
+        variables = (phone,email,email,email,)
         query = check_user_status
         logger.info(f"VARIABLES::",{variables})
         records = dbConn.execute_query(query=query,variables=variables, fetchone=True)

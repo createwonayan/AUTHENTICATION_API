@@ -2,8 +2,8 @@ import uvicorn
 from fastapi import FastAPI, status
 from fastapi.middleware.cors import CORSMiddleware
 
-from api.v1.auth import route as auth_route
-from api.webpage.webpage import router as page_route
+from routes.v1.auth import route as auth_route
+from routes.webpage.webpage import router as page_route
 app = FastAPI(title="Authentication")
 
 app.add_middleware(
@@ -27,3 +27,4 @@ async def health():
 
 app.include_router(auth_route)
 app.include_router(page_route)
+

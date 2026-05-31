@@ -44,8 +44,9 @@ class AuthServices:
         # response variable
         logger.info(f"Signup request received :: email={request.email}")
         user_email = request.email
+        user_phone = request.phone
         try:
-            response = UserRepository.check_user_status(self._dbConn,email=user_email)
+            response = UserRepository.check_user_status(self._dbConn,email=user_email,phone=user_phone)
             if not response:
                 logger.error("query produced no result")
                 raise ValueError("query produced no result")
@@ -76,7 +77,7 @@ class AuthServices:
             self._dbConn.rollback()
             return SignupResponse(
                 error= str(err.args[0]),
-                msg="User exist with same email",
+                msg="User exist with same email/phone.",
                 success=False,
                 code=status.HTTP_409_CONFLICT,
                 data = None

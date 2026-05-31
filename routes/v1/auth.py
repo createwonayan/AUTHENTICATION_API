@@ -5,7 +5,7 @@ from fastapi import APIRouter, status, Response, Request, Cookie, BackgroundTask
 from fastapi import Query,Depends,Body,Header, Path
 
 
-from api.webpage.webpage import HTTPException
+from routes.webpage.webpage import HTTPException
 from services.auth import AuthServices
 from core.database import DBConn
 from schemas.auth import SignupRequest, SetPasswordRequest, LoginRequest, ForgotPasswordRequest
