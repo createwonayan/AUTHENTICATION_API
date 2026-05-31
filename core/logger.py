@@ -2,9 +2,8 @@ import logging
 from logging.handlers import RotatingFileHandler
 import os
 
-# Create logs directory
-if not os.path.exists("logs"):
-    os.makedirs("logs")
+LOG_DIR = "/tmp/logs" if not os.access(".", os.W_OK) else "logs"
+os.makedirs(LOG_DIR, exist_ok=True)
 
 # Log format
 LOG_FORMAT = (
@@ -20,7 +19,7 @@ logging.basicConfig(
 
 # File handler
 file_handler = RotatingFileHandler(
-    "logs/app.log",
+    f"{LOG_DIR}/app.log",
     maxBytes=5 * 1024 * 1024,  # 5 MB
     backupCount=5
 )
