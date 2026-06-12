@@ -7,7 +7,7 @@ from core.logger import logger
 from services.token import AccessTokenService
 
 router = APIRouter(prefix="/pages/auth", tags=['AUTH PAGE'])
-VALID_PURPOSES = {"signup", "forgot_password"}
+VALID_PURPOSES = {AllowedTokenPurpose.SIGN_UP,AllowedTokenPurpose.PASSWORD_RESET}
 
 def _load_html(path: str) -> str:
     with open(path, "r") as f:
