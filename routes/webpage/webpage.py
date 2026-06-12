@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, Query, HTTPException
 from fastapi.responses import HTMLResponse
 
+from core.config import AllowedTokenPurpose
 from core.database import DBConn
 from core.logger import logger
 from services.token import AccessTokenService
@@ -38,9 +39,9 @@ def validate_token(purpose, file_name):
     return wrapper
 
 @router.get("/setpassword")
-async def set_password_page(page: str = Depends(validate_token('signup','set_password.html'))):
+async def set_password_page(page: str = Depends(validate_token(AllowedTokenPurpose.SIGN_UP,'set_password.html'))):
     return page
 
 @router.get("/reset-password")
-async def reset_password(page: str = Depends(validate_token('forgot_password','reset_password.html'))):
+async def reset_password(page: str = Depends(validate_token(AllowedTokenPurpose.PASSWORD_RESET,'reset_password.html'))):
     return page
