@@ -6,7 +6,6 @@ from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 
 
-
 def get_smtp_connection():
     """
     Establishes a connection to the SMTP server using the configuration provided in SMTPConfig.

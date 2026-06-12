@@ -53,7 +53,7 @@ class EmailServices:
         return False
 
 
-    def send_2fa_otp(self,*,otp:str,email:str,exp_at:str,purpose:Literal["login", "signup", "forgot_password", "sensitive_action"]):
+    def send_2fa_otp(self,*,otp:str,email:str,exp_at:str,purpose):
         # OTP_CONFIG = {
         #     "login": {"subject": "Your Login OTP", "template": "otp_login.html"},
         #     "signup": {"subject": "Verify your Email", "template": "otp_signup.html"},

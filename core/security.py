@@ -10,18 +10,18 @@ def create_access_token(payload: dict, *,
                         secret_key:str =  JWTConfig.SECRET_KEY,
                         algorithm:str = JWTConfig.ALGORITHM,
                         access_token_expire_min:int = JWTConfig.ACCESS_TOKEN_EXPIRE_MINUTES) -> str:
+
     """
-    Creates a JWT access token with the provided data and an expiration time.
-
+    Creates a JWT access token with the provided payload and an expiration time.
     Args:
-        data (dict): A dictionary containing the data to be included in the token payload.
-
+        payload (dict): A dictionary containing the data to be included in the token payload.
+        secret_key (str): The secret key used to sign the token. Default is JWTConfig.SECRET_KEY.(ENV variable)
+        algorithm (str): The algorithm used to sign the token. Default is JWTConfig.ALGORITHM.(ENV variable)
+        access_token_expire_min (int): The expiration time for the access token in minutes. Default is JWTConfig.ACCESS_TOKEN_EXPIRE_MINUTES.(ENV variable)
     Returns:
         str: A JWT access token as a string.
-        :param payload:
-        :param access_token_expire_min:
-        :param algorithm:
-        :param secret_key:
+    Raises:
+        Exception: If there is an error during token creation, an exception is raised.
     """
     try:
         to_encode = payload.copy()
@@ -37,18 +37,9 @@ def create_access_token(payload: dict, *,
 
 
 def create_refresh_token(data: dict) -> str:
-    """
-    Creates a JWT refresh token with the provided data and an expiration time.
-
-    Args:
-        data (dict): A dictionary containing the data to be included in the token payload.
-
-    Returns:
-        str: A JWT refresh token as a string.
-    """
     try:
         to_encode = data.copy()
-        expire = datetime.utcnow() + timedelta(minutes=JWTConfig.REFRESH_TOKEN_EXPIRE_MINUTES)
+        expire = datetime.now(UTC) + timedelta(minutes=JWTConfig.REFRESH_TOKEN_EXPIRE_MINUTES)
         to_encode.update({"exp": expire})
         encoded_jwt = encode(to_encode, JWTConfig.SECRET_KEY, algorithm=JWTConfig.ALGORITHM)
         return encoded_jwt
@@ -56,6 +47,7 @@ def create_refresh_token(data: dict) -> str:
     except Exception as error:
         logger.error(f"❌ Failed to create refresh token!\nCAUSE::{error}")
         raise
+
 
 def verify_token(token: str) -> dict:
     """
@@ -71,8 +63,9 @@ def verify_token(token: str) -> dict:
     try:
         decoded_token = decode(token, JWTConfig.SECRET_KEY, algorithms=[JWTConfig.ALGORITHM])
         return decoded_token
+
     except ExpiredSignatureError as error:
-        logger.exception("Token expired")
+        logger.error("Token expired")
         raise
 
     except Exception as error:

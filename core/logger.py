@@ -1,3 +1,4 @@
+# It is AI generated code. Understanble
 import logging
 from logging.handlers import RotatingFileHandler
 import os

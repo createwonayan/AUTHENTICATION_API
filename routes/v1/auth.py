@@ -1,111 +1,110 @@
-from typing import Literal
 
-from click import Argument
 from fastapi import APIRouter, status, Response, Request, Cookie, BackgroundTasks
-from fastapi import Query,Depends,Body,Header, Path
+from fastapi import Depends,Body,Header
 
-
-from routes.webpage.webpage import HTTPException
+from core.config import AllowedTokenPurpose
+from exceptions.token import InvalidTokenException
 from services.auth import AuthServices
 from core.database import DBConn
-from schemas.auth import SignupRequest, SetPasswordRequest, LoginRequest, ForgotPasswordRequest
-from schemas.otp import OTPVerification
+from schemas.auth import SignupRequestPayload, SetPasswordRequestPayload, LoginRequestPayload, \
+    ForgotPasswordRequestPayload, GetCurrentUserRequestPayload, LogOutResponsePayload
+from schemas.otp import OTPVerificationRequestPayload
 from services.token import AccessTokenService
 from core.logger import logger
 
+
 def get_db_conn():
+    """
+
+    :return: DBConnection
+    """
     with DBConn() as dbConn:
         yield dbConn
 
-
 def auth_token_validate(purpose):
     def validator(
-            Authorization: str = Header(),
+            Authorization: str = Cookie(),
             dbConn=Depends(get_db_conn, use_cache=True)
     ):
+        from exceptions.token import InvalidTokenException, ExpiredTokenException
+
         if not Authorization.strip().startswith("Bearer "):
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Authorization Failed!"
-            )
+            raise InvalidTokenException
 
         token = Authorization.strip().split()[-1]
         try:
-            payload = AccessTokenService.validated_token(
-                dbConn,
-                token=token,
-                purpose=purpose
-            )
+            payload = AccessTokenService.validate_token(dbConn, token=token, purpose=purpose)
             return payload
         except Exception as err:
             logger.exception("Token Authentication Failed!")
-            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail='Token Expired')
+            raise ExpiredTokenException
     return validator
-
 
 
 route = APIRouter(prefix="/v1/auth", tags=["AUTH"])
 
-@route.post("/get",status_code=status.HTTP_200_OK)
-def get_current_user(cookie = Cookie()):
-    logger.info(cookie)
-    return cookie
-
+@route.post("/me",status_code=status.HTTP_200_OK)
+def get_current_user(backgroundTasks:BackgroundTasks,
+        dbConn:DBConn = Depends(get_db_conn,use_cache=True),
+        Authorization:str = Cookie(None)
+):
+    logger.info(Authorization)
+    if not Authorization or not Authorization.strip().startswith("Bearer "):
+        raise InvalidTokenException
+    token = Authorization.split()[-1]
+    auth_service = AuthServices(dbConn,backgroundTasks=backgroundTasks)
+    response = auth_service.get_current_user(request=GetCurrentUserRequestPayload(token=token))
+    return response
 
 @route.post('/signup',status_code=status.HTTP_201_CREATED)
-def signup(backgroundTasks:BackgroundTasks,dbConn:DBConn = Depends(get_db_conn,use_cache=True), payload:SignupRequest = Body(title='Request payload',description='abcd')):
+def signup(backgroundTasks:BackgroundTasks, dbConn:DBConn = Depends(get_db_conn,use_cache=True), payload:SignupRequestPayload = Body(title='Request payload', description='abcd')):
     auth_services = AuthServices(dbConn=dbConn, backgroundTasks=backgroundTasks)
     response = auth_services.signup(request=payload)
-    if response.code in [status.HTTP_202_ACCEPTED,status.HTTP_200_OK,status.HTTP_201_CREATED]:
-        return response
-
-    raise HTTPException(status_code=response.code, detail=response.model_dump())
-
-
+    return response
 
 @route.post("/signup/setpassword",status_code=status.HTTP_201_CREATED)
-def setpassword(backgroundTasks:BackgroundTasks,dbConn:DBConn = Depends(get_db_conn,use_cache=True),
-                payload:SetPasswordRequest = Body(title="Password setup", description="abcd"),
+def setpassword(backgroundTasks:BackgroundTasks, dbConn:DBConn = Depends(get_db_conn,use_cache=True),
+                payload:SetPasswordRequestPayload = Body(title="Password setup", description="abcd"),
                 token_payload = Depends(auth_token_validate('signup'))
                 ):
     auth_services = AuthServices(dbConn=dbConn, backgroundTasks=backgroundTasks)
     response = auth_services.setpassword(request=payload,token_payload=token_payload)
-    if response.code in [status.HTTP_202_ACCEPTED, status.HTTP_200_OK, status.HTTP_201_CREATED]:
-        return response
-    raise HTTPException(status_code=response.code, detail=response.model_dump())
-
-@route.post("/{via}/login",status_code=status.HTTP_200_OK)
-def login( backgroundTask:BackgroundTasks,dbConn:DBConn = Depends(get_db_conn,use_cache=True),payload:LoginRequest = Body(title="Login Data"), via:Literal['email','otp'] = Path()):
-    auth_service = AuthServices(dbConn, backgroundTask)
-    response = auth_service.login(request=payload,via=via)
     return response
 
+@route.post("/magic_link/login",status_code=status.HTTP_200_OK, deprecated=True,tags=['login'])
+def login(backgroundTask:BackgroundTasks, dbConn:DBConn = Depends(get_db_conn,use_cache=True), payload:LoginRequestPayload = Body(title="Login Data")):
+    auth_service = AuthServices(dbConn, backgroundTask)
+    response = auth_service.login(request=payload,via='magic_link')
+    return response
+
+@route.post("/otp/login",status_code=status.HTTP_200_OK,tags=['login'])
+def login(backgroundTask:BackgroundTasks, dbConn:DBConn = Depends(get_db_conn,use_cache=True), payload:LoginRequestPayload = Body(title="Login Data")):
+    auth_service = AuthServices(dbConn, backgroundTask)
+    response = auth_service.login(request=payload,via='otp')
+    return response
 
 @route.post("/otp/login/2fa_verify", status_code=status.HTTP_200_OK)
-def twoFAlogin(backgroundTasks:BackgroundTasks,response:Response,dbConn:DBConn = Depends(get_db_conn,use_cache=True), payload:OTPVerification = Body()):
+def twoFAlogin(backgroundTasks:BackgroundTasks, response:Response, dbConn:DBConn = Depends(get_db_conn,use_cache=True), payload:OTPVerificationRequestPayload = Body()):
     auth_services = AuthServices(dbConn, backgroundTasks)
     data =  auth_services.login_otp_verification(payload=payload)
-    if data.code == status.HTTP_200_OK:
-        response.set_cookie("Authorization",f'Bearer {data.data.token}')
+    response.set_cookie("Authorization",f'Bearer {data.data.token}')
     return data
 
-@route.delete("/logout",status_code=status.HTTP_200_OK)
-def logout(response:Response):
-    response.delete_cookie("Authorization")
-    return "LOGOUT SUCCESSFUL"
-
 @route.post("/forgot-password",status_code=status.HTTP_202_ACCEPTED)
-def forgot_password(backgroundTasks:BackgroundTasks,dbConn:DBConn = Depends(get_db_conn), payload:ForgotPasswordRequest = Body()):
+def forgot_password(backgroundTasks:BackgroundTasks, dbConn:DBConn = Depends(get_db_conn), payload:ForgotPasswordRequestPayload = Body()):
     auth_services = AuthServices(dbConn,backgroundTasks)
     response  = auth_services.forgot_password(payload=payload)
     return response
 
 @route.post("/reset-password",status_code=status.HTTP_200_OK)
-def reset_password(backgroundTasks:BackgroundTasks, dbConn:DBConn = Depends(get_db_conn), payload:SetPasswordRequest = Body(),
-                    token_payload = Depends(auth_token_validate('forgot_password'))
+def reset_password(backgroundTasks:BackgroundTasks, dbConn:DBConn = Depends(get_db_conn), payload:SetPasswordRequestPayload = Body(),
+                   token_payload = Depends(auth_token_validate(AllowedTokenPurpose.PASSWORD_RESET))
                    ):
     auth_services = AuthServices(dbConn=dbConn, backgroundTasks=backgroundTasks)
     response = auth_services.reset_password(request=payload,token_payload=token_payload)
-    if response.code in [status.HTTP_202_ACCEPTED, status.HTTP_200_OK, status.HTTP_201_CREATED]:
-        return response
-    raise HTTPException(status_code=response.code, detail=response.model_dump())
+    return response
+
+@route.delete("/logout",status_code=status.HTTP_200_OK)
+def logout(response:Response):
+    response.delete_cookie("Authorization")
+    return LogOutResponsePayload().model_dump()

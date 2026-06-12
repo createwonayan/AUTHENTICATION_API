@@ -6,7 +6,6 @@ class OTPRepository:
     @staticmethod
     def add_to_otp_log(dbConn:DBConn, *, otp_id:str,email:str,user_id:str,hashed_otp:str,purpose:str):
         variables = (otp_id, email, user_id, hashed_otp, purpose)
-
         query = add_to_otp_log
         logger.info(f"VARIABLES::{variables}")
         rows_affected = dbConn.execute_command(query= query, variables=variables)

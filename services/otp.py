@@ -2,7 +2,7 @@ from jwt import InvalidTokenError
 
 from core.database import DBConn
 from repositories.otp_repositories import OTPRepository
-from schemas.otp import OTPBasedTwoFATokenPayload, OTPVerification
+from schemas.otp import OTPBasedTwoFATokenPayload, OTPVerificationRequestPayload
 import secrets, string
 from core.security import create_access_token, verify_token
 from utils.hashing import hashSecrets, matchSecrets
@@ -31,21 +31,22 @@ class OTPServices:
         return OTP,token
 
     @staticmethod
-    def verify_otp(dbConn:DBConn,*,payload:OTPVerification, purpose:str):
+    def verify_otp(dbConn:DBConn, *, payload:OTPVerificationRequestPayload, purpose:str):
+        from exceptions.otp import InvalidOTPException,OTPExpiredException
         decode_data = verify_token(payload.challenge_token)
         if decode_data['purpose'] != purpose:
-            raise InvalidTokenError("Invalid action Token")
-        logger.info(f"Decoded data{decode_data}")
+            logger.error("Invalid Purpose")
+            raise InvalidOTPException
+        # logger.info(f"Decoded data{decode_data}")
         decode_data.pop('exp')
         record = OTPRepository.check_valid_otp(dbConn,**decode_data)
         if not record :
-            logger.error("Not OTP log found")
-            raise ValueError("Expired OTP")
+            logger.error("OTP not found in DB log.")
+            raise OTPExpiredException
 
         if record[-1] != purpose or not matchSecrets(secret=payload.otp, hashed_secret=record[0]):
-            logger.error("Invalid OTP")
-            raise InvalidTokenError("Invalid OTP")
-
+            logger.error("OTP not matched")
+            raise InvalidOTPException
         response = OTPRepository.mark_as_used(dbConn,otp_id=decode_data['otp_id'], user_id=decode_data['user_id'])
         if not response:
             logger.error("OTP Verification failed")

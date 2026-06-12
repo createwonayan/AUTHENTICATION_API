@@ -1,7 +1,7 @@
+from core.config import AllowedTokenPurpose
 from core.database import DBConn
 from core.security import create_access_token, verify_token
-from schemas.token import PasswordSetupRequestTokenPayload, TwoFactorAuthenticationTokenPayload, \
-    LoginSessionTokenPayload, ForgetPasswordTokenPayload
+from schemas.token import AuthTokenPayload, AuthTokenPayload, AuthTokenPayload
 from repositories.token_repository import TokenRepository
 from jwt.exceptions import InvalidTokenError
 from core.logger import logger
@@ -16,7 +16,7 @@ class AccessTokenService:
 
     @staticmethod
     def create_for_set_password(dbConn:DBConn,*, token_id:str ,email, user_id, purpose)-> str | None:
-        payload = PasswordSetupRequestTokenPayload(
+        payload = AuthTokenPayload(
             token_id = token_id,
             email=email,
             user_id=user_id,
@@ -45,7 +45,7 @@ class AccessTokenService:
         return TokenRepository.update_token_log(dbConn,token_id = token_id)
 
     @staticmethod
-    def create_for_twoFactorAuth(dbConn,*, payload:TwoFactorAuthenticationTokenPayload):
+    def create_for_twoFactorAuth(dbConn, *, payload:AuthTokenPayload):
         token = create_access_token(payload.model_dump())
         response = TokenRepository.add_to_token_log(dbConn,
                                                     token_id=payload.token_id,
@@ -59,20 +59,9 @@ class AccessTokenService:
             raise ValueError("Add to token log failed")
         return token
 
-    @staticmethod
-    def validated_token(dbConn:DBConn,*,token, purpose )->dict | None:
-        decode_data = verify_token(token)
-        token_id = decode_data.get('token_id')
-        record = TokenRepository.check_valid_token(dbConn=dbConn,token_id=token_id,purpose=purpose)
-        if record and record[-1] ==  decode_data['purpose'] and record[-1] == purpose:
-                return decode_data
-
-        raise  InvalidTokenError("Token either used or expired!")
-
-
     #-----------------NEW SESSION CREATION-------------------
     @staticmethod
-    def create_login_session_token(dbConn, *, payload:LoginSessionTokenPayload):
+    def create_login_session_token(dbConn, *, payload:AuthTokenPayload):
         logger.info(f"Creating Login Session Token...\n PAYLOAD:\n{payload.model_dump()}")
         token = create_access_token(payload.model_dump())
         total_rows_affected = TokenRepository.add_to_token_log(dbConn,
@@ -86,21 +75,13 @@ class AccessTokenService:
             logger.error("Add to token log failed")
             raise ValueError("Add to token log failed")
         return token
-
     #-----------------NEW SESSION CREATION-------------------
-    #----------------FORGET PASSWORD-----------------------
-    # @staticmethod
-    # def create_forgot_password_token(dbConn,*,payload:ForgetPasswordTokenPayload):
-    #     logger.info(f"Creating Login Session Token...\n PAYLOAD:\n{payload.model_dump()}")
-    #     token = create_access_token(payload.model_dump())
-    #     total_rows_affected = TokenRepository.add_to_token_log(dbConn,
-    #                                                 token_id=payload.token_id,
-    #                                                 user_id=payload.user_id,
-    #                                                 email=payload.email,
-    #                                                 token=token,
-    #                                                 purpose=payload.purpose
-    #                                                 )
-    #     if not total_rows_affected or total_rows_affected == 0:
-    #         logger.error("Add to token log failed")
-    #         raise ValueError("Add to token log failed")
-    #     return token
+
+    @staticmethod
+    def validate_token(dbConn: DBConn, *, token, purpose) -> dict | None:
+        decode_data = verify_token(token)
+        token_id = decode_data.get('token_id')
+        record = TokenRepository.check_valid_token(dbConn=dbConn, token_id=token_id, purpose=purpose)
+        if record and record[-1] == decode_data['purpose'] and record[-1] == purpose:
+            return decode_data
+        raise InvalidTokenError("Token either used or expired!")

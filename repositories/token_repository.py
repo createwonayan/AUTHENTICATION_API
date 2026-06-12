@@ -1,7 +1,6 @@
-from CRUD.token import add_to_token_log, check_valid_token, mark_as_used
+from CRUD.token import add_to_token_log, check_valid_token, mark_as_used, check_valid_token_for_registered_user
+from core.config import AllowedTokenPurpose
 from core.database import DBConn
-from uuid import  uuid4
-from random import randint
 from core.logger import  logger
 
 class TokenRepository:
@@ -17,7 +16,7 @@ class TokenRepository:
     @staticmethod
     def check_valid_token(dbConn:DBConn,*, token_id, purpose):
         variables = (token_id,purpose,)
-        query = check_valid_token
+        query = check_valid_token if purpose == AllowedTokenPurpose.SIGN_UP else check_valid_token_for_registered_user
         logger.info(f"VARIABLES::{variables}")
         record = dbConn.execute_query(query=query,variables=variables, fetchone=True)
         return record

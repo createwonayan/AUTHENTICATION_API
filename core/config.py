@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 import dotenv
 import os
+from enum import StrEnum
 
 # load .env file
 dotenv.load_dotenv()
@@ -59,3 +60,12 @@ class JWTConfig:
     REFRESH_TOKEN_EXPIRE_MINUTES:int = int(os.environ.get("JWTREFRESHTOKENEXPIRATIONMINUTES", 15))
 
 EMAIL_VERIFICATION_BASEURL ='https://authentication-five-indol.vercel.app/pages/auth'
+
+# allowed Token Purpose
+class AllowedTokenPurpose(StrEnum):
+    LOGIN_SESSION = "LOGIN_SESSION"
+    LOGIN_2FA_MAGIC_URL = "LOGIN_2FA_MAGIC_URL"
+    LOGIN_2FA_OTP = "LOGIN_2FA_OTP"
+    EMAIL_VERIFICATION = "EMAIL_VERIFICATION"
+    PASSWORD_RESET = "PASSWORD_RESET"
+    SIGN_UP = "SIGN_UP"

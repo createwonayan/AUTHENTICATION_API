@@ -3,8 +3,6 @@ from CRUD.auth import (add_to_pending_user_details, setup_new_password, check_us
                        get_user_profile_by_user_id, get_user_profile_by_email, get_user_profile_by_phone,
                        reset_password)
 from core.database import DBConn
-from uuid import  uuid4
-from random import randint
 from core.logger import  logger
 
 class UserRepository:
@@ -62,6 +60,7 @@ class UserRepository:
     # ---------------------------------------------------
 
     # ----------------- FETCH USER PROFILE----------------------
+    # By user_id
     @staticmethod
     def get_user_profile_by_user_id(dbConn: DBConn, *, user_id: str):
         variables = (user_id,)
@@ -70,6 +69,7 @@ class UserRepository:
         records = dbConn.execute_query(query=query, variables=variables, fetchone=True)
         return records
 
+    # By email
     @staticmethod
     def get_user_profile_by_email(dbConn: DBConn, *, email: str):
         variables = (email,)
@@ -78,6 +78,7 @@ class UserRepository:
         records = dbConn.execute_query(query=query, variables=variables, fetchone=True)
         return records
 
+    # By phone
     @staticmethod
     def get_user_profile_by_phone(dbConn: DBConn, *, country_cd: str, phone: str) -> tuple | None:
         variables = (country_cd, phone,)
@@ -86,11 +87,11 @@ class UserRepository:
         records = dbConn.execute_query(query=query, variables=variables, fetchone=True)
         return records
 
-    # ------------------------------------------------------
+    # --------------------FETCH USER PROFILE-------------------
 
+    # UPDATE PASSWORD / PASSWORD CHANGE
     @staticmethod
     def reset_password(dbConn:DBConn,*,user_id:str,email:str, hashed_password:str):
-        # TODO:: UPDATE NEW PASSWORD
         variables = (hashed_password, user_id,email,)
         query = reset_password
         logger.info(f"VARIABLES::{variables}")

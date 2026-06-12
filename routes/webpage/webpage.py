@@ -18,6 +18,7 @@ class HTMLException(HTTPException):
         self.html_path = html_path
         super().__init__(status_code=status_code)
 
+
 def validate_token(purpose, file_name):
     def wrapper(token: str = Query()) :
         try:
@@ -26,7 +27,7 @@ def validate_token(purpose, file_name):
             logger.info(f"PAYLOAD::{payload}")
 
             if not payload or payload.get("purpose") not in VALID_PURPOSES:
-                return HTMLResponse(content=_load_html('templates/webpage/unauthorized.html'),status_code=401)
+                return HTMLResponse(content=_load_html('templates/webpage/token-expire.html'),status_code=401)
         except Exception as err:
             logger.exception(f"Token Expire:")
             return HTMLResponse(content=_load_html("templates/webpage/token-expire.html"), status_code=401)
@@ -36,12 +37,10 @@ def validate_token(purpose, file_name):
         )
     return wrapper
 
-
-
 @router.get("/setpassword")
-async def set_password_page(token: str = Depends(validate_token('signup','set_password.html'))):
-    return token
+async def set_password_page(page: str = Depends(validate_token('signup','set_password.html'))):
+    return page
 
 @router.get("/reset-password")
-async def reset_password(token: str = Depends(validate_token('forgot_password','reset_password.html'))):
-    return token
+async def reset_password(page: str = Depends(validate_token('forgot_password','reset_password.html'))):
+    return page

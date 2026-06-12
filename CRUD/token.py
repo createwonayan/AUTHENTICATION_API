@@ -1,6 +1,3 @@
-from dataclasses import  dataclass
-
-
 
 __schema = "services"
 create_otp="""
@@ -38,6 +35,20 @@ VALUES (
 check_valid_token = f"""
 SELECT token_id as token_id, action FROM services_views.token_transaction_log_vw
 where token_id = %s and action = %s;
+"""
+
+check_valid_token_for_registered_user = f"""
+SELECT token_id as token_id, action
+FROM services_views.token_transaction_log_vw token_txn
+INNER JOIN auth_views.user_profile user_profile
+ON token_txn.user_id = user_profile.user_id
+and user_profile.is_active = true
+and user_profile.is_deleted = false
+and token_txn.expires_at > current_timestamp
+and token_txn.is_token_used = FALSE
+where token_txn.token_id::text =  %s 
+and token_txn.action = %s
+;
 """
 
 mark_as_used = f"""

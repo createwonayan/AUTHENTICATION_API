@@ -1,24 +1,28 @@
-from pydantic import BaseModel, Field, EmailStr, field_validator
-from typing import  Optional, Literal,Any,List,Dict,Union
+from pydantic import BaseModel, Field, EmailStr, field_validator, AfterValidator,BeforeValidator
+from typing import Optional, Literal, Any, List, Dict, Union, Annotated
+from schemas.base import ResponseBase
+from schemas.validator import *
 
-# EMAIL VALIDATION required.
+class GetCurrentUserRequestPayload(BaseModel):
+    token:str
+class GetCurrentUserData(BaseModel):
+    user_id:str
+    first_name:str
+    last_name:str
+    full_name:str
+    is_active:bool
+    role_type:str
+    email:str
+    phone:str
+    country_cd:str
+    is_2fa_enabled:bool
 
-class ResponseBase(BaseModel):
-    msg:str
-    success:bool
-    code:int
-    error:Optional[str] = None
+class GetCurrentUserResponsePayload(ResponseBase):
+    data:GetCurrentUserData
 
-class SignupRequest(BaseModel):
-
-    first_name: str = Field(
-        description="User first name"
-    )
-
-    last_name: str = Field(
-        description="User last name"
-    )
-
+class SignupRequestPayload(BaseModel):
+    first_name:Annotated[str,Field(description="User first name", min_length= 3)]
+    last_name: Annotated[str,Field(description="User last name", min_length= 3)]
     role_type: Optional[Literal[
         'user',
         'admin',
@@ -28,56 +32,28 @@ class SignupRequest(BaseModel):
         default='user',
         description="User role"
     )
-
-    email: str = Field(
-        description="User email ID"
-    )
-
+    email: Annotated[str, Field(description="User email ID"), AfterValidator(checkValidEmailPattern)]
     country_cd: str = Field(
         default='+91',
         description="Country code",
         pattern=r"^\+\d{2}$"
     )
-
     phone: str = Field(
         description="10 digit phone number",
-        pattern=r"^\d{10}$"
+        pattern=r"^\d{10}$", min_length=10, max_length=10
     )
-
-    @field_validator(
-        'first_name',
-        'last_name'
-    )
-    @classmethod
-    def validate_name(cls, v):
-
-        if not v.strip():
-            raise ValueError(
-                "Name cannot be empty"
-            )
-
-        return v.strip()
-
-    @field_validator('phone')
-    @classmethod
-    def validate_phone(cls, v):
-
-        if len(v) != 10:
-            raise ValueError(
-                "Phone number must be exactly 10 digits"
-            )
-        return v
 
 class SignUpData(BaseModel):
     email: str
     email_verification_required: bool = True
 
-class SignupResponse(ResponseBase):
+class SignupResponsePayload(ResponseBase):
     data:Union[SignUpData,None]
 
 #--------------LOGIN-------------
+# ------------REQUEST------------
 class LoginByEmail(BaseModel):
-    email:str
+    email:Annotated[str,AfterValidator(checkValidEmailPattern)]
 
 class LoginByPhone(BaseModel):
     country_cd:str
@@ -86,40 +62,44 @@ class LoginByPhone(BaseModel):
 class LoginByUserId(BaseModel):
     user_id:str
 
-class LoginRequest(BaseModel):
+class LoginRequestPayload(BaseModel):
     credential:Union[LoginByEmail,LoginByUserId,LoginByPhone]
-    password:str
+    password: Annotated[str, AfterValidator(checkValidPasswordPattern)]
+# ------------REQUEST--------------
 
 #~~~~~~~~~~~~~RESPONSE~~~~~~~~~~
 class LoginSessionData(BaseModel):
     token:str
-    is_2fa_required:bool
 
+class LoginTwoFAData(BaseModel):
+    mode:str
+    challenge_token:str
 
-class LoginResponse(ResponseBase):
-    data:Union[LoginSessionData,None]
+class LoginResponsePayload(ResponseBase):
+    data:Union[LoginSessionData,LoginTwoFAData,None]
 # ~~~~~~~~~~~~~RESPONSE~~~~~~~~~~
 #----------------------------------
 
-# Login Payloads
-class TwoFAResponseData(BaseModel):
-    '''
-    2FA Authentication
-    '''
-    token:str
-    expire_at:str
-class SetPasswordRequest(BaseModel):
-    new_password:str
+
+class SetPasswordRequestPayload(BaseModel):
+    new_password:Annotated[str, AfterValidator(checkValidPasswordPattern)]
     confirm_new_password:str
 
-class SetPasswordResponse(ResponseBase):
+class SetPasswordResponseData(BaseModel):
     user_id:str
     email:str
 
-class ForgotPasswordRequest(BaseModel):
+class SetPasswordResponsePayload(ResponseBase):
+    data:SetPasswordResponseData
+
+class ForgotPasswordRequestPayload(BaseModel):
     credential:Union[LoginByEmail,LoginByUserId,LoginByPhone]
 
-class ForgotPasswordResponse(ResponseBase):
+class ForgotPasswordResponsePayload(ResponseBase):
     msg:str = "If an account exists for this email, a password reset link has been sent."
+    success:bool = True
+    code:int = 202
+class LogOutResponsePayload(ResponseBase):
+    msg:str = "Log Out successful"
     success:bool = True
     code:int = 202

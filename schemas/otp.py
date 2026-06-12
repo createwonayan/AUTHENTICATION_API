@@ -1,4 +1,5 @@
 from pydantic import BaseModel
+from schemas.base import ResponseBase
 
 class OTPBasedTwoFATokenPayload(BaseModel):
     otp_id:str
@@ -6,6 +7,14 @@ class OTPBasedTwoFATokenPayload(BaseModel):
     email:str
     purpose:str
 
-class OTPVerification(BaseModel):
+class OTPVerificationRequestPayload(BaseModel):
     challenge_token:str
     otp:str
+
+class OTPVerificationResponseData(BaseModel):
+    is_verified:bool
+    next_action:str
+    purpose:str
+
+class OTPVerificationResponsePayload(ResponseBase):
+    data:OTPVerificationResponseData
