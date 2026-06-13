@@ -26,6 +26,3 @@ dev = [
     "pytest>=9.0.3",
 ]
 
-[[tool.uv.index]]
-url = "https://pypi.apple.com/simple"
-default = true
