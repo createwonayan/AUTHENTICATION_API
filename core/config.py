@@ -6,9 +6,6 @@ from enum import StrEnum
 # load .env file
 dotenv.load_dotenv()
 
-
-
-
 class DBConfig:
     """
     Database related configuration
@@ -44,8 +41,6 @@ class SMTPConfig:
     PORT:int = int(os.environ.get("SMTPPORT", 587))
     TIMEOUT:int = 10
 
-
-
 class JWTConfig:
     """
     JWT related configuration
@@ -56,7 +51,7 @@ class JWTConfig:
     """
     SECRET_KEY:str = os.environ.get("JWTSECRETKEY")
     ALGORITHM:str = os.environ.get("JWTALGORITHM")
-    ACCESS_TOKEN_EXPIRE_MINUTES:int = int(os.environ.get("JWTTOKENEXPIRATIONMINUTES", 15))
+    ACCESS_TOKEN_EXPIRE_MINUTES:int = int(os.environ.get("JWTACCESSTOKENEXPIRATIONMINUTES", 15))
     CHALLENGE_TOKEN_EXPIRE_MINUTES: int = int(os.environ.get("JWTCHALLENGETOKENEXPIRATIONMINUTES", 30))
     OTP_EXPIRE_MINUTES:int = int(os.environ.get("JWTOTPTOKENEXPIRATIONMINUTES", 30))
     REFRESH_TOKEN_EXPIRE_MINUTES:int = int(os.environ.get("JWTREFRESHTOKENEXPIRATIONMINUTES", 15))

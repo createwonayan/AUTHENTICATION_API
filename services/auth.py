@@ -242,9 +242,11 @@ class AuthServices:
                 logger.error("Inactive user")
                 raise UserNotFoundException
 
+            # Password matching
             if not matchSecrets(secret=enteredPassword, hashed_secret=hashed_password):
                 logger.error("Password not match.")
                 raise UnauthorizedException
+
             logger.info("✅Password Verification Successful")
             msg = ""
             token = ""

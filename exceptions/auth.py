@@ -1,7 +1,6 @@
 from .base import AppException
 from fastapi import status
 
-
 class UserAlreadyExistsException(AppException):
     def __init__(self):
         msg = "User EmailId or PhoneNo already registered."

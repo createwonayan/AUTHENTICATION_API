@@ -1,4 +1,3 @@
-from jwt import InvalidTokenError
 
 from core.config import JWTConfig
 from core.database import DBConn

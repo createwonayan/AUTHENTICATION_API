@@ -1,6 +1,6 @@
+from datetime import datetime, UTC
 
-from fastapi import FastAPI, status,Request
-from fastapi.exceptions import RequestValidationError
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from routes.v1.auth import route as auth_route
 from routes.webpage.webpage import router as page_route
@@ -15,34 +15,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-# @app.exception_handler(RequestValidationError)
-# async def pydantic_exception_handler(
-#         request:Request,
-#         exception:RequestValidationError
-# ):
-#     from core.logger import logger
-#     logger.error(exception.errors())
-#     return JSONResponse(
-#         status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-#         content=ErrorResponseBase(
-#             msg="Validation Failed",
-#             code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-#             error=exception.errors(),
-#         ).model_dump()
-#     )
-#
-# @app.exception_handler(AppException)
-# async def exception_handler(
-#         request:Request,
-#         exception:AppException
-# ):
-#     return JSONResponse(
-#         status_code=exception.status_code,
-#         content=ErrorResponseBase(
-#         msg=exception.msg,
-#         error=exception.error,
-#         code=exception.status_code
-#     ).model_dump())
 
 # ``````````````EXCEPTION HANDLER````````````````
 # Request payload data error or structure error
@@ -67,10 +39,11 @@ def home():
 
 @app.get("/health", status_code=status.HTTP_200_OK)
 async def health():
-    response = {
-        "greet": "welcome to authentication"
+    return {
+        "status": "UP",
+        "service": "auth-service",
+        "timestamp": datetime.now(UTC).isoformat()
     }
-    return response
 
 app.include_router(auth_route)
 app.include_router(page_route)

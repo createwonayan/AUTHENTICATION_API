@@ -22,7 +22,7 @@ class AccessTokenService:
             user_id=user_id,
             purpose=purpose
         )
-        token = create_access_token(payload.model_dump())
+        token = create_access_token(payload.model_dump(), access_token_expire_min=JWTConfig.CHALLENGE_TOKEN_EXPIRE_MINUTES)
         response = TokenRepository.add_to_token_log(dbConn=dbConn, token_id=token_id, user_id=user_id, email=email,
                                                     token=token, purpose=purpose)
         logger.info(f"Response:{response}")

@@ -9,7 +9,8 @@ otp_hash,
 purpose,
 expire_at
 from services.otp_transaction_view
-WHERE user_id = %s AND email = %s and purpose = %s and token_id = %s;
+WHERE user_id = %s AND email = %s and purpose = %s and token_id = %s
+;
 """
 
 add_to_token_log = f"""
@@ -30,7 +31,8 @@ VALUES (
     """
 check_valid_token = f"""
 SELECT token_id as token_id, action FROM services_views.token_transaction_log_vw
-where token_id = %s and action = %s;
+where token_id = %s and action = %s
+;
 """
 
 check_valid_token_for_registered_user = f"""
