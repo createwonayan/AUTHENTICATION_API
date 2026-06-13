@@ -21,7 +21,7 @@ class UnauthorizedException(AppException):
 class InternalServerError(AppException):
     def __init__(self):
         super().__init__(msg="Internal Server Error", status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                         error="Server Not Found")
+                         error="Internal Sever Error")
 
 class PasswordMismatchException(AppException):
     def __init__(self):

@@ -1,9 +1,5 @@
 
 __schema = "services"
-create_otp="""
-INSERT INTO services.otp_transaction (token_id, user_id, otp, generate_from, purpose, expire_at)
-VALUES (%s,%s,%s,%s,%s, now() + interval '15 minutes');
-"""
 
 fetch_otp = """
 SELECT 

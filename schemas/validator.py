@@ -37,7 +37,6 @@ def checkValidPasswordPattern(password:str)->str:
         '{err_msg}', {'err_msg': final_err}
     )
 
-
 def checkValidEmailPattern(email:str) -> str:
     '''
 

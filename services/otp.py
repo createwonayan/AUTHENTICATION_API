@@ -1,5 +1,6 @@
 from jwt import InvalidTokenError
 
+from core.config import JWTConfig
 from core.database import DBConn
 from repositories.otp_repositories import OTPRepository
 from schemas.otp import OTPBasedTwoFATokenPayload, OTPVerificationRequestPayload
@@ -21,7 +22,7 @@ class OTPServices:
     @staticmethod
     def create_for_twoFactorAuth(dbConn:DBConn, *, payload:OTPBasedTwoFATokenPayload, otp_length:int = 4)-> tuple[str,str]:
         OTP = OTPServices.__generate_otp(length=otp_length)
-        token = create_access_token(payload.model_dump())
+        token = create_access_token(payload.model_dump(), access_token_expire_min=JWTConfig.OTP_EXPIRE_MINUTES)
         hashed_otp = hashSecrets(OTP)
         response = OTPRepository.add_to_otp_log(dbConn=dbConn, otp_id=payload.otp_id, email=payload.email,
                                                 user_id=payload.user_id, hashed_otp=hashed_otp, purpose=payload.purpose)

@@ -3,236 +3,193 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Unauthorized — MyApp</title>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet"/>
+  <title>Unauthorized — AuthDemo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
 
     :root {
-      --bg:           #0f0f11;
-      --surface:      #1a1a20;
-      --surface-deep: #111116;
-      --border:       #2a2a35;
-      --border-soft:  #1e1e28;
-      --text:         #f0f0f8;
-      --muted:        #8b8b9e;
-      --faint:        #4a4a5a;
-      --indigo:       #6366f1;
-      --indigo-light: #818cf8;
+      --bg:           #020817;
+      --surface:      #0c1929;
+      --surface-deep: #050c18;
+      --border:       #1e3a58;
+      --border-soft:  #132436;
+      --text:         #f1f5f9;
+      --muted:        #94a3b8;
+      --faint:        #475569;
+      --green:        #22c55e;
+      --green-light:  #4ade80;
       --danger:       #f87171;
       --amber:        #fbbf24;
-      --radius-card:  20px;
-      --radius-btn:   12px;
     }
 
     body {
-      background:var(--bg);
-      font-family:'DM Sans',sans-serif;
-      min-height:100vh;
-      display:flex; flex-direction:column;
-      align-items:center; justify-content:center;
-      padding:40px 16px;
-      overflow:hidden; color:var(--text);
+      background: var(--bg);
+      font-family: 'Inter', system-ui, sans-serif;
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 40px 16px; overflow: hidden; color: var(--text);
+      -webkit-font-smoothing: antialiased;
     }
 
-    /* Ambient glow — amber/orange for 401 */
     body::before {
-      content:'';
-      position:fixed; top:-160px; left:50%;
-      transform:translateX(-50%);
-      width:640px; height:520px;
-      background:radial-gradient(ellipse,rgba(251,191,36,0.07) 0%,transparent 68%);
-      pointer-events:none; z-index:0;
+      content: ''; position: fixed; top: -160px; left: 50%;
+      transform: translateX(-50%); width: 640px; height: 520px;
+      background: radial-gradient(ellipse, rgba(248,113,113,0.06) 0%, transparent 70%);
+      pointer-events: none; z-index: 0;
     }
-
-    /* Subtle grid */
     body::after {
-      content:'';
-      position:fixed; inset:0;
+      content: ''; position: fixed; inset: 0;
       background-image:
-        linear-gradient(rgba(251,191,36,0.025) 1px,transparent 1px),
-        linear-gradient(90deg,rgba(251,191,36,0.025) 1px,transparent 1px);
-      background-size:48px 48px;
-      pointer-events:none; z-index:0;
+        linear-gradient(rgba(34,197,94,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34,197,94,0.03) 1px, transparent 1px);
+      background-size: 48px 48px; pointer-events: none; z-index: 0;
     }
 
-    /* Layout */
     .wrapper {
-      width:100%; max-width:460px;
-      position:relative; z-index:1;
-      animation:fadeUp .55s cubic-bezier(.22,1,.36,1) both;
+      width: 100%; max-width: 460px;
+      position: relative; z-index: 1;
+      animation: fadeUp 0.5s cubic-bezier(0.22,1,0.36,1) both;
     }
     @keyframes fadeUp {
-      from { opacity:0; transform:translateY(22px); }
-      to   { opacity:1; transform:translateY(0); }
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
     }
 
-    /* Logo */
-    .logo-row { text-align:center; margin-bottom:28px; }
-    .logo { display:inline-flex; align-items:center; gap:10px; text-decoration:none; }
+    .logo-row { text-align: center; margin-bottom: 28px; }
+    .logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
     .logo-mark {
-      width:34px; height:34px;
-      background:linear-gradient(135deg,#6366f1,#a78bfa);
-      border-radius:9px; flex-shrink:0;
+      width: 34px; height: 34px;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      border-radius: 10px; display: flex; align-items: center; justify-content: center;
+      color: #fff; font-weight: 800; font-size: 15px;
+      box-shadow: 0 4px 14px rgba(34,197,94,0.3);
     }
-    .logo-name {
-      font-family:'DM Serif Display',serif;
-      font-size:21px; color:#fff; letter-spacing:-0.3px;
-    }
+    .logo-name { font-size: 17px; font-weight: 800; color: #fff; letter-spacing: -0.3px; }
+    .logo-name span { color: #4ade80; }
 
-    /* Card */
     .card {
-      background:var(--surface);
-      border-radius:var(--radius-card);
-      border:1px solid var(--border);
-      overflow:hidden;
+      background: var(--surface); border-radius: 20px;
+      border: 1px solid var(--border); overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.4);
     }
 
-    /* Card header — amber tint */
     .card-header {
-      background:linear-gradient(135deg,#221a00 0%,var(--surface) 68%);
-      padding:44px 40px 36px;
-      text-align:center; position:relative;
+      background: linear-gradient(135deg, #1a0505 0%, var(--surface) 68%);
+      padding: 44px 40px 36px; text-align: center; position: relative;
     }
     .card-header::after {
-      content:'';
-      position:absolute; inset:0;
-      background:radial-gradient(ellipse at 50% 0%,rgba(251,191,36,0.07) 0%,transparent 68%);
-      pointer-events:none;
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 50% 0%, rgba(248,113,113,0.07) 0%, transparent 70%);
+      pointer-events: none;
     }
 
-    /* Status badge */
     .status-badge {
-      display:inline-flex; align-items:center; gap:6px;
-      background:rgba(251,191,36,0.10);
-      border:1px solid rgba(251,191,36,0.22);
-      border-radius:99px; padding:4px 14px;
-      font-size:12px; font-weight:500; color:var(--amber);
-      margin-bottom:20px; letter-spacing:.3px;
-      position:relative; z-index:1;
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(248,113,113,0.1); border: 1px solid rgba(248,113,113,0.25);
+      border-radius: 99px; padding: 4px 14px;
+      font-size: 11px; font-weight: 600; color: var(--danger);
+      margin-bottom: 20px; letter-spacing: 0.04em;
+      position: relative; z-index: 1;
     }
     .badge-dot {
-      width:6px; height:6px; border-radius:50%;
-      background:var(--amber);
-      animation:blink 1.6s ease infinite;
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--danger); animation: blink 1.6s ease infinite;
     }
     @keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0.2;} }
 
-    /* Icon wrap */
     .icon-wrap {
-      display:inline-flex; align-items:center; justify-content:center;
-      width:68px; height:68px;
-      background:linear-gradient(135deg,rgba(251,191,36,.14),rgba(251,191,36,.06));
-      border:1px solid rgba(251,191,36,.28);
-      border-radius:17px; margin-bottom:22px;
-      position:relative; z-index:1;
-      animation:pulse-amber 2.8s ease infinite;
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 68px; height: 68px;
+      background: rgba(248,113,113,0.1); border: 1px solid rgba(248,113,113,0.28);
+      border-radius: 17px; margin-bottom: 22px;
+      position: relative; z-index: 1;
+      animation: pulse-red 2.8s ease infinite;
     }
-    @keyframes pulse-amber {
-      0%,100%{box-shadow:0 0 0 0 rgba(251,191,36,0);}
-      50%    {box-shadow:0 0 0 10px rgba(251,191,36,.07);}
+    @keyframes pulse-red {
+      0%,100% { box-shadow: 0 0 0 0 rgba(248,113,113,0); }
+      50%      { box-shadow: 0 0 0 10px rgba(248,113,113,0.05); }
     }
 
-    /* Error code */
     .error-code {
-      display:inline-block;
-      font-family:'DM Serif Display',serif;
-      font-size:72px; line-height:1;
-      background:linear-gradient(135deg,#fbbf24,#f59e0b);
-      -webkit-background-clip:text; -webkit-text-fill-color:transparent;
-      margin-bottom:16px;
-      position:relative; z-index:1;
+      display: inline-block;
+      font-size: 72px; font-weight: 800; line-height: 1;
+      background: linear-gradient(135deg, #f87171, #ef4444);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-bottom: 16px; letter-spacing: -2px;
+      position: relative; z-index: 1;
     }
 
     .card-header h1 {
-      font-family:'DM Serif Display',serif;
-      font-size:26px; color:var(--text);
-      letter-spacing:-0.4px; margin-bottom:8px;
-      position:relative; z-index:1;
+      font-size: 22px; font-weight: 700; color: var(--text);
+      letter-spacing: -0.4px; margin-bottom: 8px; position: relative; z-index: 1;
     }
     .card-header p {
-      font-size:14px; color:var(--muted);
-      line-height:1.65; max-width:320px; margin:0 auto;
-      position:relative; z-index:1;
+      font-size: 14px; color: var(--muted); line-height: 1.65;
+      max-width: 320px; margin: 0 auto; position: relative; z-index: 1;
     }
 
-    /* Card body */
-    .card-body { padding:32px 40px 36px; }
+    .card-body { padding: 32px 40px 36px; }
 
-    /* Info rows */
     .info-row {
-      display:flex; align-items:center; gap:14px;
-      padding:14px 16px;
-      background:var(--surface-deep);
-      border:1px solid var(--border-soft);
-      border-radius:12px; margin-bottom:10px;
+      display: flex; align-items: center; gap: 14px;
+      padding: 14px 16px;
+      background: var(--surface-deep); border: 1px solid var(--border-soft);
+      border-radius: 12px; margin-bottom: 10px;
     }
     .info-icon {
-      width:36px; height:36px; border-radius:9px;
-      display:flex; align-items:center; justify-content:center;
-      flex-shrink:0;
+      width: 36px; height: 36px; border-radius: 9px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
-    .info-icon.amber  { background:rgba(251,191,36,.10);  border:1px solid rgba(251,191,36,.20); }
-    .info-icon.red    { background:rgba(248,113,113,.10);  border:1px solid rgba(248,113,113,.20); }
-    .info-icon.indigo { background:rgba(99,102,241,.10);   border:1px solid rgba(99,102,241,.20); }
-    .info-text strong { display:block; font-size:13px; font-weight:600; color:var(--text); margin-bottom:2px; }
-    .info-text span   { font-size:12px; color:var(--muted); }
+    .info-icon.red   { background: rgba(248,113,113,0.1); border: 1px solid rgba(248,113,113,0.2); }
+    .info-icon.green { background: rgba(34,197,94,0.1);   border: 1px solid rgba(34,197,94,0.2); }
+    .info-text strong { display: block; font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+    .info-text span   { font-size: 12px; color: var(--muted); }
 
-    .divider { height:1px; background:var(--border-soft); margin:24px 0; }
+    .divider { height: 1px; background: var(--border-soft); margin: 24px 0; }
 
-    /* Primary button (login) */
     .primary-btn {
-      display:flex; align-items:center; justify-content:center; gap:8px;
-      width:100%; padding:15px;
-      background:linear-gradient(135deg,#6366f1,#818cf8);
-      border:none; border-radius:var(--radius-btn);
-      color:#fff; font-family:'DM Sans',sans-serif;
-      font-size:16px; font-weight:600; cursor:pointer;
-      text-decoration:none; margin-bottom:12px;
-      transition:opacity .2s, transform .15s, box-shadow .2s;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      width: 100%; padding: 14px;
+      background: var(--green); border: none; border-radius: 12px;
+      color: #fff; font-family: 'Inter', sans-serif;
+      font-size: 15px; font-weight: 600; cursor: pointer;
+      text-decoration: none; margin-bottom: 10px;
+      transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+      box-shadow: 0 4px 16px rgba(34,197,94,0.25);
     }
-    .primary-btn:hover {
-      opacity:.92; transform:translateY(-1px);
-      box-shadow:0 8px 24px rgba(99,102,241,.3);
-    }
+    .primary-btn:hover { background: #16a34a; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(34,197,94,0.3); }
 
-    /* Secondary button */
     .secondary-btn {
-      display:flex; align-items:center; justify-content:center; gap:8px;
-      width:100%; padding:14px;
-      background:transparent; border:1px solid var(--border);
-      border-radius:var(--radius-btn); color:var(--muted);
-      font-family:'DM Sans',sans-serif; font-size:15px; font-weight:500;
-      cursor:pointer; text-decoration:none;
-      transition:border-color .2s, color .2s, transform .15s;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      width: 100%; padding: 13px;
+      background: transparent; border: 1px solid var(--border);
+      border-radius: 12px; color: var(--muted);
+      font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 500;
+      cursor: pointer; text-decoration: none;
+      transition: border-color 0.2s, color 0.2s, transform 0.15s;
     }
-    .secondary-btn:hover {
-      border-color:#3a3a50; color:var(--text);
-      transform:translateY(-1px);
-    }
+    .secondary-btn:hover { border-color: #2a4a6e; color: var(--text); transform: translateY(-1px); }
 
-    /* Session info chip */
     .session-chip {
-      display:inline-flex; align-items:center; gap:6px;
-      background:var(--surface-deep);
-      border:1px solid var(--border-soft);
-      border-radius:8px; padding:8px 12px;
-      font-size:12px; color:var(--faint);
-      margin-top:16px; width:100%;
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--surface-deep); border: 1px solid var(--border-soft);
+      border-radius: 8px; padding: 8px 12px;
+      font-size: 12px; color: var(--faint);
+      margin-top: 16px; width: 100%;
     }
-    .session-chip strong { color:var(--muted); }
+    .session-chip strong { color: var(--muted); }
 
-    /* Card footer */
-    .card-footer {
-      border-top:1px solid var(--border-soft);
-      padding:18px 40px; text-align:center;
-    }
-    .card-footer p { font-size:12px; color:var(--faint); }
-    .card-footer a { color:#5a5a7a; text-decoration:none; }
-    .card-footer a:hover { color:var(--muted); }
+    .card-footer { border-top: 1px solid var(--border-soft); padding: 18px 40px; text-align: center; }
+    .card-footer p { font-size: 12px; color: var(--faint); }
+    .card-footer a { color: var(--muted); text-decoration: none; transition: color 0.15s; }
+    .card-footer a:hover { color: var(--text); }
 
-    @media (max-width:500px) {
-      .card-header,.card-body,.card-footer { padding-left:24px; padding-right:24px; }
+    @media (max-width: 500px) {
+      .card-header, .card-body, .card-footer { padding-left: 24px; padding-right: 24px; }
     }
   </style>
 </head>
@@ -240,9 +197,9 @@
 
   <div class="wrapper">
     <div class="logo-row">
-      <a href="#" class="logo">
-        <div class="logo-mark"></div>
-        <span class="logo-name">MyApp</span>
+      <a href="/" class="logo">
+        <div class="logo-mark">A</div>
+        <span class="logo-name">Auth<span>Demo</span></span>
       </a>
     </div>
 
@@ -252,67 +209,57 @@
           <span class="badge-dot"></span>
           401 Unauthorized
         </div>
-
         <div class="icon-wrap">
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
-            <rect x="3" y="11" width="18" height="11" rx="2.5"
-                  stroke="#fbbf24" stroke-width="1.75"/>
-            <path d="M7 11V7a5 5 0 0110 0v4"
-                  stroke="#fbbf24" stroke-width="1.75" stroke-linecap="round"/>
-            <circle cx="12" cy="16" r="1.25" fill="#fbbf24"/>
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="11" width="18" height="11" rx="2.5" stroke="#f87171" stroke-width="1.75"/>
+            <path d="M7 11V7a5 5 0 0110 0v4" stroke="#f87171" stroke-width="1.75" stroke-linecap="round"/>
+            <circle cx="12" cy="16" r="1.25" fill="#f87171"/>
           </svg>
         </div>
-
         <div class="error-code">401</div>
         <h1>Unauthorized access</h1>
-        <p>You don't have permission to view this page. Please sign in with a valid account.</p>
+        <p>You don't have permission to view this resource. Please sign in to continue.</p>
       </div>
 
       <div class="card-body">
-
         <div class="info-row">
-          <div class="info-icon amber">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-                 stroke="#fbbf24" stroke-width="2" stroke-linecap="round">
+          <div class="info-icon red">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2" stroke-linecap="round">
               <circle cx="12" cy="12" r="10"/>
               <line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
             </svg>
           </div>
           <div class="info-text">
             <strong>Not signed in</strong>
-            <span>This resource requires authentication. Sign in to continue.</span>
+            <span>This resource requires a valid session. Sign in to access it.</span>
           </div>
         </div>
 
         <div class="info-row">
-          <div class="info-icon indigo">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-                 stroke="#818cf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <div class="info-icon green">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/>
               <circle cx="12" cy="7" r="4"/>
             </svg>
           </div>
           <div class="info-text">
             <strong>Wrong account?</strong>
-            <span>Sign in with a different account that has access to this resource.</span>
+            <span>Try signing in with an account that has permission to access this resource.</span>
           </div>
         </div>
 
         <div class="divider"></div>
 
-        <a href="#" class="primary-btn">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-               stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <a href="/" class="primary-btn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4"/>
-            <polyline points="10 17 15 12 10 7"/>
-            <line x1="15" y1="12" x2="3" y2="12"/>
+            <polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/>
           </svg>
           Sign in to continue
         </a>
 
-        <a href="#" class="secondary-btn">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-               stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <a href="/" class="secondary-btn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
             <polyline points="9 22 9 12 15 12 15 22"/>
           </svg>
@@ -320,12 +267,11 @@
         </a>
 
         <div class="session-chip">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
-               stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
             <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/>
             <line x1="12" y1="16" x2="12.01" y2="16"/>
           </svg>
-          Error&nbsp;<strong>401</strong>&nbsp;·&nbsp;No active session found for this request
+          Error&nbsp;<strong>401</strong>&nbsp;·&nbsp;No valid session found for this request
         </div>
       </div>
 

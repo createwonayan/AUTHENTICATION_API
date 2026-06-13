@@ -1,11 +1,7 @@
 
 from fastapi import FastAPI, status,Request
-from fastapi.middleware.cors import CORSMiddleware
 from fastapi.exceptions import RequestValidationError
-from pydantic_core import PydanticCustomError
-from starlette.responses import JSONResponse
-from schemas.base import ErrorResponseBase
-from exceptions.base import AppException
+from fastapi.middleware.cors import CORSMiddleware
 from routes.v1.auth import route as auth_route
 from routes.webpage.webpage import router as page_route
 from handler import *
@@ -19,7 +15,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
 # @app.exception_handler(RequestValidationError)
 # async def pydantic_exception_handler(
 #         request:Request,
@@ -49,7 +44,22 @@ app.add_middleware(
 #         code=exception.status_code
 #     ).model_dump())
 
-@app.get("/", status_code=status.HTTP_200_OK)
+# ``````````````EXCEPTION HANDLER````````````````
+# Request payload data error or structure error
+app.add_exception_handler(
+    RequestValidationError,
+    pydantic_exception_handler
+)
+
+app.add_exception_handler(
+    AppException,
+    app_exception_handler
+)
+# ```````````````````````````````````````````````
+
+
+
+@app.api_route("/", status_code=status.HTTP_200_OK,methods=['POST','GET'])
 def home():
     return {
         'msg':"Hello, I am good! How are you?🐼🐼"
@@ -64,16 +74,4 @@ async def health():
 
 app.include_router(auth_route)
 app.include_router(page_route)
-
-# ``````````````EXCEPTION HANDLER````````````````
-app.add_exception_handler(
-    PydanticCustomError,
-    pydantic_exception_handler
-)
-
-app.add_exception_handler(
-    AppException,
-    app_exception_handler
-)
-# ```````````````````````````````````````````````
 

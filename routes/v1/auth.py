@@ -1,7 +1,6 @@
 
 from fastapi import APIRouter, status, Response, Request, Cookie, BackgroundTasks
 from fastapi import Depends,Body,Header
-
 from core.config import AllowedTokenPurpose
 from exceptions.token import InvalidTokenException
 from services.auth import AuthServices
@@ -21,9 +20,10 @@ def get_db_conn():
     with DBConn() as dbConn:
         yield dbConn
 
+# token validator
 def auth_token_validate(purpose):
     def validator(
-            Authorization: str = Cookie(),
+            Authorization: str = Header(),
             dbConn=Depends(get_db_conn, use_cache=True)
     ):
         from exceptions.token import InvalidTokenException, ExpiredTokenException
@@ -46,7 +46,7 @@ route = APIRouter(prefix="/v1/auth", tags=["AUTH"])
 @route.post("/me",status_code=status.HTTP_200_OK)
 def get_current_user(backgroundTasks:BackgroundTasks,
         dbConn:DBConn = Depends(get_db_conn,use_cache=True),
-        Authorization:str = Cookie(None)
+        Authorization:str = Header(None)
 ):
     logger.info(Authorization)
     if not Authorization or not Authorization.strip().startswith("Bearer "):
@@ -62,13 +62,13 @@ def signup(backgroundTasks:BackgroundTasks, dbConn:DBConn = Depends(get_db_conn,
     response = auth_services.signup(request=payload)
     return response
 
-@route.post("/signup/setpassword",status_code=status.HTTP_201_CREATED)
-def setpassword(backgroundTasks:BackgroundTasks, dbConn:DBConn = Depends(get_db_conn,use_cache=True),
+@route.post("/signup/set-password",status_code=status.HTTP_201_CREATED)
+def set_password(backgroundTasks:BackgroundTasks, dbConn:DBConn = Depends(get_db_conn,use_cache=True),
                 payload:SetPasswordRequestPayload = Body(title="Password setup", description="abcd"),
-                token_payload = Depends(auth_token_validate('signup'))
+                token_payload = Depends(auth_token_validate(AllowedTokenPurpose.SIGN_UP))
                 ):
     auth_services = AuthServices(dbConn=dbConn, backgroundTasks=backgroundTasks)
-    response = auth_services.setpassword(request=payload,token_payload=token_payload)
+    response = auth_services.set_password(request=payload,token_payload=token_payload)
     return response
 
 @route.post("/magic_link/login",status_code=status.HTTP_200_OK, deprecated=True,tags=['login'])
@@ -105,6 +105,14 @@ def reset_password(backgroundTasks:BackgroundTasks, dbConn:DBConn = Depends(get_
     return response
 
 @route.delete("/logout",status_code=status.HTTP_200_OK)
-def logout(response:Response):
+def logout(response:Response, dbConn:DBConn = Depends(get_db_conn, use_cache=True), Authorization:str = Header(None)):
+    if Authorization and Authorization.strip().startswith("Bearer "):
+        token = Authorization.strip().split()[-1]
+        try:
+            payload = AccessTokenService.validate_token(dbConn, token=token, purpose=AllowedTokenPurpose.LOGIN_SESSION)
+            AccessTokenService.mark_token_as_used(dbConn, token_id=payload['token_id'])
+            dbConn.commit()
+        except Exception:
+            pass
     response.delete_cookie("Authorization")
     return LogOutResponsePayload().model_dump()

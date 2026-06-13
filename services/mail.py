@@ -37,7 +37,7 @@ class EmailServices:
         logger.info("Email Send successful.")
 
     def send_set_password_email(self,*,token:str,email:str):
-        url = EMAIL_VERIFICATION_BASEURL+f"/setpassword?token={token}"
+        url = EMAIL_VERIFICATION_BASEURL+f"/set-password?token={token}"
         template = self._env.get_template("set_password_email.html")
 
         body = template.render(set_password_link=url)

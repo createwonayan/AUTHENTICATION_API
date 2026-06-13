@@ -1,164 +1,121 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
 <head>
   <meta charset="UTF-8">
-  <title>Your Login Code — MyApp</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="x-apple-disable-message-reformatting">
+  <title>Your Login Code — AuthDemo</title>
+  <style>
+    body, table, td, a { -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+    table, td { mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
+    body { margin: 0; padding: 0;  }
+    @media screen and (max-width: 620px) {
+      .container { width: 100% !important; }
+      .px { padding-left: 24px !important; padding-right: 24px !important; }
+      .hdr { padding-top: 32px !important; padding-bottom: 28px !important; }
+      .body-pad { padding: 28px 24px !important; }
+      .ftr { padding-left: 24px !important; padding-right: 24px !important; }
+      .otp-cell { padding: 0 4px !important; }
+      .otp-box { width: 44px !important; height: 54px !important; font-size: 24px !important; line-height: 54px !important; }
+    }
+  </style>
 </head>
-<body style="
-  margin: 0; padding: 0;
-  background-color: #0f0f11;
-  font-family: Arial, sans-serif;
-">
+<body style="margin:0; padding:0; font-family:Arial,Helvetica,sans-serif">
 
-  <table width="100%" cellpadding="0" cellspacing="0">
+  <!-- Preview text -->
+  <div style="display:none;max-height:0;overflow:hidden;font-size:1px;color:#f1f5f9">Your AuthDemo login code — expires in {{ expires_in | default('10 minutes') }}.&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;</div>
+
+  <table width="100%" cellpadding="0" cellspacing="0" border="0">
     <tr>
-      <td align="center" style="padding: 40px 16px 48px;">
+      <td align="center" style="padding:40px 16px 48px">
 
         <!-- Logo -->
-        <table width="560" cellpadding="0" cellspacing="0">
+        <table class="container" cellpadding="0" cellspacing="0" border="0" width="600" style="max-width:600px;width:100%">
           <tr>
-            <td align="center" style="padding-bottom: 28px;">
-              <table cellpadding="0" cellspacing="0">
-                <tr>
-                  <td>
-                    <div style="
-                      width: 34px; height: 34px;
-                      background: linear-gradient(135deg, #6366f1, #a78bfa);
-                      border-radius: 9px;
-                      display: inline-block;
-                      vertical-align: middle;
-                    "></div>
-                  </td>
-                  <td style="padding-left: 10px; vertical-align: middle;">
-                    <span style="
-                      font-family: Georgia, serif;
-                      font-size: 21px; color: #ffffff;
-                      letter-spacing: -0.3px;
-                    ">{{ app_name | default('MyApp') }}</span>
-                  </td>
-                </tr>
-              </table>
+            <td align="center" style="padding-bottom:20px">
+              <span style="font-family:Georgia,'Times New Roman',serif;font-size:22px;color:#e2e8f0;font-weight:bold;letter-spacing:-0.3px">Auth<span style="color:#22c55e">Demo</span></span>
             </td>
           </tr>
         </table>
 
         <!-- Card -->
-        <table width="560" cellpadding="0" cellspacing="0" style="
-          background-color: #1a1a20;
-          border-radius: 20px;
-          border: 1px solid #2a2a35;
-          overflow: hidden;
-        ">
+        <table class="container" cellpadding="0" cellspacing="0" border="0" width="600" style="max-width:600px;width:100%;background-color:#0c1929;border-radius:16px;border:1px solid #1e3a58">
 
           <!-- Header -->
           <tr>
-            <td align="center" style="
-              background: linear-gradient(135deg, #1e1b4b 0%, #1a1a20 70%);
-              padding: 48px 48px 36px;
-            ">
-              <!-- Icon -->
-              <div style="
-                display: inline-block;
-                width: 68px; height: 68px;
-                background-color: rgba(99,102,241,0.15);
-                border: 1px solid rgba(99,102,241,0.35);
-                border-radius: 18px;
-                text-align: center; line-height: 68px;
-                margin-bottom: 22px;
-                font-size: 30px;
-              ">🔑</div>
-
-              <!-- Badge -->
-              <div style="margin-bottom: 16px;">
-                <span style="
-                  display: inline-block;
-                  background-color: rgba(99,102,241,0.12);
-                  border: 1px solid rgba(99,102,241,0.28);
-                  border-radius: 99px;
-                  padding: 4px 14px;
-                  font-size: 12px; font-weight: 600;
-                  color: #818cf8;
-                  letter-spacing: 0.3px;
-                ">Login Verification</span>
-              </div>
-
-              <h1 style="
-                font-family: Georgia, serif;
-                font-size: 27px; color: #f0f0f8;
-                margin: 0 0 12px 0;
-                letter-spacing: -0.4px; line-height: 1.25;
-              ">Your login code</h1>
-
-              <p style="
-                font-size: 14px; color: #8b8b9e;
-                line-height: 1.7; margin: 0;
-              ">
-                Use the code below to complete your sign-in. Do not share this with anyone.
-              </p>
+            <td class="px hdr" bgcolor="#0f172a" align="center" style="background-color:#0f172a;padding:44px 48px 36px;border-radius:16px 16px 0 0;text-align:center">
+              <table cellpadding="0" cellspacing="0" border="0" style="margin:0 auto 20px">
+                <tr>
+                  <td width="56" height="56" bgcolor="#162032" style="background-color:#162032;width:56px;height:56px;border-radius:14px;text-align:center;vertical-align:middle;border:1px solid #1e3a58">
+                    <span style="font-size:26px;line-height:56px;display:block">&#128273;</span>
+                  </td>
+                </tr>
+              </table>
+              <table cellpadding="0" cellspacing="0" border="0" style="margin:0 auto 16px">
+                <tr>
+                  <td bgcolor="#0d2e1a" style="background-color:#0d2e1a;border-radius:99px;border:1px solid #166534;padding:4px 14px">
+                    <span style="font-family:Arial,Helvetica,sans-serif;font-size:11px;font-weight:bold;color:#4ade80;letter-spacing:0.5px;text-transform:uppercase">Two-Factor Authentication</span>
+                  </td>
+                </tr>
+              </table>
+              <h1 style="margin:0 0 10px;font-family:Georgia,'Times New Roman',serif;font-size:26px;color:#f8fafc;font-weight:normal;letter-spacing:-0.4px;line-height:1.25">Your login code</h1>
+              <p style="margin:0;font-size:14px;color:#94a3b8;line-height:1.7;max-width:380px;margin-left:auto;margin-right:auto">Use the one-time code below to complete your sign-in. Do not share this with anyone.</p>
             </td>
           </tr>
 
           <!-- OTP Block -->
           <tr>
-            <td align="center" style="padding: 36px 48px 0;">
-              <p style="
-                font-size: 11px; font-weight: 600;
-                color: #4a4a5a;
-                text-transform: uppercase; letter-spacing: 1px;
-                margin: 0 0 16px 0;
-              ">One-time password</p>
+            <td class="body-pad" style="padding:36px 48px 28px;background-color:#0c1929;text-align:center">
+              <p style="margin:0 0 20px;font-family:Arial,sans-serif;font-size:11px;font-weight:bold;color:#94a3b8;text-transform:uppercase;letter-spacing:0.8px">One-time password</p>
 
-              <!-- OTP digits -->
-              <table cellpadding="0" cellspacing="0" style="margin: 0 auto;">
+              <!-- OTP Digits -->
+              <table cellpadding="0" cellspacing="0" border="0" style="margin:0 auto 20px">
                 <tr>
                   {% for digit in otp %}
-
-                  <td style="padding: 0 4px;">
-                    <div style="
-                      width: 52px; height: 62px;
-                      background-color: #111116;
-                      border: 1.5px solid #2a2a35;
-                      border-radius: 12px;
-                      text-align: center; line-height: 62px;
-                      font-family: Georgia, serif;
-                      font-size: 28px; font-weight: 700;
-                      color: #f0f0f8;
-                    ">{{ digit }}</div>
+                  <td class="otp-cell" style="padding:0 5px">
+                    <table cellpadding="0" cellspacing="0" border="0">
+                      <tr>
+                        <td class="otp-box" bgcolor="#050c18" width="52" height="64" style="background-color:#050c18;width:52px;height:64px;border-radius:10px;border:2px solid #1e3a58;text-align:center;vertical-align:middle;font-family:Georgia,'Times New Roman',serif;font-size:28px;font-weight:bold;color:#e2e8f0;line-height:64px">{{ digit }}</td>
+                      </tr>
+                    </table>
                   </td>
                   {% endfor %}
                 </tr>
               </table>
 
               <!-- Expiry -->
-              <p style="
-                font-size: 13px; color: #8b8b9e;
-                margin: 20px 0 0 0;
-              ">Expires in
-                <strong style="color: #818cf8;">{{ expires_in | default('10 minutes') }}</strong>
-              </p>
+              <table cellpadding="0" cellspacing="0" border="0" style="margin:0 auto">
+                <tr>
+                  <td bgcolor="#f0fdf4" style="background-color:#071e14;border-radius:99px;border:1px solid #16a34a;padding:6px 16px">
+                    <span style="font-family:Arial,sans-serif;font-size:13px;color:#4ade80;font-weight:bold">&#9201; Expires in {{ expires_in | default('10 minutes') }}</span>
+                  </td>
+                </tr>
+              </table>
             </td>
           </tr>
 
-          <!-- Warning -->
+          <!-- Divider -->
           <tr>
-            <td style="padding: 24px 48px 0;">
-              <table width="100%" cellpadding="0" cellspacing="0" style="
-                background-color: rgba(248,113,113,0.06);
-                border: 1px solid rgba(248,113,113,0.18);
-                border-radius: 12px;
-              ">
+            <td style="padding:0 48px">
+              <table width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="border-top:1px solid #020817"></td></tr></table>
+            </td>
+          </tr>
+
+          <!-- Security notice -->
+          <tr>
+            <td class="px" style="padding:20px 48px 28px">
+              <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#1a0505;border:1px solid #7f1d1d;border-radius:8px">
                 <tr>
-                  <td style="padding: 14px 18px;">
-                    <table cellpadding="0" cellspacing="0" width="100%">
+                  <td style="padding:14px 16px">
+                    <table cellpadding="0" cellspacing="0" border="0" width="100%">
                       <tr>
-                        <td width="28" valign="top" style="padding-top: 1px;">
-                          <span style="font-size: 15px;">🚨</span>
+                        <td width="22" valign="top" style="padding-top:1px">
+                          <span style="font-size:14px">&#128680;</span>
                         </td>
-                        <td style="padding-left: 10px;">
-                          <p style="margin: 0 0 2px 0; font-size: 13px; font-weight: 600; color: #f0f0f8;">Didn't request this?</p>
-                          <p style="margin: 0; font-size: 12px; color: #8b8b9e; line-height: 1.55;">
-                            Ignore this email. Your account is safe — no action needed unless you sign in.
-                          </p>
+                        <td style="padding-left:10px">
+                          <p style="margin:0 0 2px;font-family:Arial,sans-serif;font-size:13px;font-weight:bold;color:#fca5a5">Didn't request this?</p>
+                          <p style="margin:0;font-family:Arial,sans-serif;font-size:12px;color:#fca5a5;line-height:1.5">Ignore this email. Your account is safe — this code will expire automatically.</p>
                         </td>
                       </tr>
                     </table>
@@ -168,28 +125,17 @@
             </td>
           </tr>
 
-          <!-- Footer note -->
+          <!-- Footer -->
           <tr>
-            <td style="padding: 24px 48px 32px; text-align: center;">
-              <div style="border-top: 1px solid #1e1e28; padding-top: 22px;">
-                <p style="font-size: 12px; color: #3a3a4a; margin: 0 0 5px 0;">
-                  This code is for <strong style="color:#4a4a5a;">{{ user_email | default('your account') }}</strong> only. Single use.
-                </p>
-                <p style="font-size: 12px; color: #3a3a4a; margin: 0;">
-                  &copy; 2025 {{ app_name | default('MyApp') }} &nbsp;&middot;&nbsp;
-                  <a href="#" style="color: #4a4a6a; text-decoration: none;">Privacy</a>
-                  &nbsp;&middot;&nbsp;
-                  <a href="#" style="color: #4a4a6a; text-decoration: none;">Unsubscribe</a>
-                </p>
-              </div>
+            <td class="ftr" bgcolor="#050c18" style="background-color:#050c18;padding:18px 48px;text-align:center;border-top:1px solid #1e3a58;border-radius:0 0 16px 16px">
+              <p style="margin:0 0 4px;font-family:Arial,sans-serif;font-size:12px;color:#94a3b8;line-height:1.6">Code sent to <strong style="color:#64748b">{{ user_email | default('your account') }}</strong>. Single use only.</p>
+              <p style="margin:0;font-family:Arial,sans-serif;font-size:12px;color:#94a3b8">&copy; 2025 {{ app_name | default('AuthDemo') }} &nbsp;&middot;&nbsp; <a href="#" style="color:#64748b;text-decoration:none">Privacy</a> &nbsp;&middot;&nbsp; <a href="#" style="color:#64748b;text-decoration:none">Help</a></p>
             </td>
           </tr>
 
         </table>
-
       </td>
     </tr>
   </table>
-
 </body>
 </html>

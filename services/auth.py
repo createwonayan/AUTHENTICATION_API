@@ -1,3 +1,4 @@
+import random
 from fastapi.exceptions import RequestErrorModel
 from jwt import PyJWTError
 from core.database import DBConn
@@ -21,7 +22,7 @@ from fastapi import status
 from utils.hashing import hashSecrets,matchSecrets
 from fastapi import BackgroundTasks
 from exceptions.auth import UserAlreadyExistsException, UnauthorizedException, UserNotFoundException, \
-    InternalServerError, PendingUserNotFoundException,PasswordUpdateException
+    InternalServerError, PendingUserNotFoundException, PasswordUpdateException
 from exceptions.token import InvalidTokenException, ExpiredTokenException
 from exceptions.otp import InvalidOTPException, OTPExpiredException
 
@@ -35,7 +36,6 @@ class AuthServices:
     # Initial Entry point for a new user onboarding.
     def signup(self, *, request:SignupRequestPayload):
         '''
-
         :param request:
         :return:
         '''
@@ -47,7 +47,9 @@ class AuthServices:
         # Randomly unique user_id generate
         user_id = request_data['user_id'] =  ( f"{request.first_name[:1].upper()}"
                                     f"{request.last_name[:1].upper()}"
-                                    f"{str(int(time() * 1000))[-8:]}")
+                                    f"{str(int(time() * 1000))[-5:]}"
+                                    f"{"".join([random.choice(request.phone) for i in range(3)])}"
+                                    )
 
         # response variable
         logger.info(f"Signup request received :: email={request.email}")
@@ -105,7 +107,7 @@ class AuthServices:
                 )
             )
 
-    def setpassword(self, *, request:SetPasswordRequestPayload, token_payload:dict):
+    def set_password(self, *, request:SetPasswordRequestPayload, token_payload:dict):
         decode_data = token_payload
         password=request.new_password
         confirm_password = request.confirm_new_password
@@ -150,6 +152,11 @@ class AuthServices:
                     rows_affected = AccessTokenService.mark_token_as_used(self._dbConn, token_id=token_id)
                     if not rows_affected or rows_affected == 0:
                         logger.error("Mark token as used updation failed!")
+                        raise InternalServerError
+
+                    pending_rows = UserRepository.mark_pending_as_used(self._dbConn, token_id=token_id)
+                    if not pending_rows or pending_rows == 0:
+                        logger.error("Mark pending registration as used failed!")
                         raise InternalServerError
 
                     # sending confirmation of account creation.
@@ -260,7 +267,7 @@ class AuthServices:
                         if not twofa_token:
                             raise ValueError("Token Generation Failed")
 
-                        BackgroundTasks.add_task(self._emailServices.send_2fa_link(token=twofa_token,user_id=user_id,first_name=first_name,email=email))
+                        BackgroundTasks.add_task(self._emailServices.send_2fa_link,token=twofa_token,user_id=user_id,first_name=first_name,email=email)
                         # !!!!!!!!!!!!!!!EMAIL_BASED!!!!!!!!!!!!!!!!!
                         # XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 
@@ -316,7 +323,7 @@ class AuthServices:
             raise
 
         except Exception as error:
-            logger.exception("Something went wrong")
+            logger.exception(error.args)
             raise InternalServerError
 
         else:

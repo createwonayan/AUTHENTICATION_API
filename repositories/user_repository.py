@@ -1,7 +1,7 @@
 from CRUD.auth import (add_to_pending_user_details, setup_new_password, check_user_status, final_onboarding,
                        fetch_pending_user_details,
                        get_user_profile_by_user_id, get_user_profile_by_email, get_user_profile_by_phone,
-                       reset_password)
+                       reset_password, mark_pending_as_used)
 from core.database import DBConn
 from core.logger import  logger
 
@@ -90,6 +90,14 @@ class UserRepository:
     # --------------------FETCH USER PROFILE-------------------
 
     # UPDATE PASSWORD / PASSWORD CHANGE
+    @staticmethod
+    def mark_pending_as_used(dbConn: DBConn, *, token_id: str):
+        variables = (token_id,)
+        query = mark_pending_as_used
+        logger.info(f"VARIABLES::{variables}")
+        rows_affected = dbConn.execute_command(query=query, variables=variables)
+        return rows_affected
+
     @staticmethod
     def reset_password(dbConn:DBConn,*,user_id:str,email:str, hashed_password:str):
         variables = (hashed_password, user_id,email,)

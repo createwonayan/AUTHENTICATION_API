@@ -4,8 +4,7 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse
 
 from exceptions.base import AppException
-from schemas.base import ErrorResponseBase
-
+from schemas.base import ErrorResponseBase, ErrorDetail
 
 
 async def pydantic_exception_handler(
@@ -17,9 +16,12 @@ async def pydantic_exception_handler(
     return JSONResponse(
         status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
         content=ErrorResponseBase(
-            msg="Validation Failed",
+            msg="Request payload error",
             code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            error=exception.errors(),
+            error=ErrorDetail(
+                issue="Validation Failed",
+                details=exception.errors(),
+            ),
         ).model_dump()
     )
 
@@ -31,8 +33,12 @@ async def app_exception_handler(
     return JSONResponse(
         status_code=exception.status_code,
         content=ErrorResponseBase(
-        msg=exception.msg,
-        error=exception.error,
-        code=exception.status_code
-    ).model_dump())
+            msg=exception.msg,
+            code=exception.status_code,
+            error=ErrorDetail(
+                issue=exception.error,
+                details=None,
+            ),
+        ).model_dump()
+    )
 

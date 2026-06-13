@@ -1,149 +1,83 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
 <head>
   <meta charset="UTF-8">
-  <title>Welcome to MyApp</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="x-apple-disable-message-reformatting">
+  <title>Welcome to AuthDemo</title>
+  <style>
+    body, table, td, a { -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+    table, td { mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
+    body { margin: 0; padding: 0;  }
+    @media screen and (max-width: 620px) {
+      .container { width: 100% !important; }
+      .px { padding-left: 24px !important; padding-right: 24px !important; }
+      .hdr { padding-top: 32px !important; padding-bottom: 28px !important; }
+      .body-pad { padding: 28px 24px !important; }
+      .ftr { padding-left: 24px !important; padding-right: 24px !important; }
+    }
+  </style>
 </head>
-<body style="
-  margin: 0; padding: 0;
-  background-color: #0f0f11;
-  font-family: Arial, sans-serif;
-">
+<body style="margin:0; padding:0; font-family:Arial,Helvetica,sans-serif">
 
-  <table width="100%" cellpadding="0" cellspacing="0">
+  <!-- Preview text -->
+  <div style="display:none;max-height:0;overflow:hidden;font-size:1px;color:#f1f5f9">Welcome to AuthDemo, {{ full_name | default('there') }}! Your account is now active.&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;</div>
+
+  <table width="100%" cellpadding="0" cellspacing="0" border="0">
     <tr>
-      <td align="center" style="padding: 40px 16px 48px;">
+      <td align="center" style="padding:40px 16px 48px">
 
         <!-- Logo -->
-        <table width="560" cellpadding="0" cellspacing="0">
+        <table class="container" cellpadding="0" cellspacing="0" border="0" width="600" style="max-width:600px;width:100%">
           <tr>
-            <td align="center" style="padding-bottom: 28px;">
-              <table cellpadding="0" cellspacing="0">
-                <tr>
-                  <td>
-                    <div style="
-                      width: 34px; height: 34px;
-                      background: linear-gradient(135deg, #6366f1, #a78bfa);
-                      border-radius: 9px;
-                      display: inline-block;
-                      vertical-align: middle;
-                    "></div>
-                  </td>
-                  <td style="padding-left: 10px; vertical-align: middle;">
-                    <span style="
-                      font-family: Georgia, serif;
-                      font-size: 21px;
-                      color: #ffffff;
-                      letter-spacing: -0.3px;
-                    ">{{ app_name | default('MyApp') }}</span>
-                  </td>
-                </tr>
-              </table>
+            <td align="center" style="padding-bottom:20px">
+              <span style="font-family:Georgia,'Times New Roman',serif;font-size:22px;color:#e2e8f0;font-weight:bold;letter-spacing:-0.3px">Auth<span style="color:#22c55e">Demo</span></span>
             </td>
           </tr>
         </table>
 
         <!-- Card -->
-        <table width="560" cellpadding="0" cellspacing="0" style="
-          background-color: #1a1a20;
-          border-radius: 20px;
-          border: 1px solid #2a2a35;
-          overflow: hidden;
-        ">
+        <table class="container" cellpadding="0" cellspacing="0" border="0" width="600" style="max-width:600px;width:100%;background-color:#0c1929;border-radius:16px;border:1px solid #1e3a58">
 
           <!-- Header -->
           <tr>
-            <td align="center" style="
-              background: linear-gradient(160deg, #1a1040 0%, #1a1a20 65%);
-              padding: 52px 48px 40px;
-            ">
-              <!-- Confetti dots -->
-              <table cellpadding="0" cellspacing="0" style="margin-bottom: 28px;">
+            <td class="px hdr" bgcolor="#0f172a" align="center" style="background-color:#0f172a;padding:44px 48px 36px;border-radius:16px 16px 0 0;text-align:center">
+              <table cellpadding="0" cellspacing="0" border="0" style="margin:0 auto 20px">
                 <tr>
-                  <td style="padding: 0 4px;"><div style="width:8px;height:8px;border-radius:50%;background:#6366f1;opacity:0.7;"></div></td>
-                  <td style="padding: 0 4px;"><div style="width:5px;height:5px;border-radius:50%;background:#a78bfa;opacity:0.5;"></div></td>
-                  <td style="padding: 0 4px;"><div style="width:10px;height:10px;border-radius:50%;background:#34d399;opacity:0.6;"></div></td>
-                  <td style="padding: 0 4px;"><div style="width:6px;height:6px;border-radius:50%;background:#fbbf24;opacity:0.5;"></div></td>
-                  <td style="padding: 0 4px;"><div style="width:8px;height:8px;border-radius:50%;background:#818cf8;opacity:0.7;"></div></td>
-                  <td style="padding: 0 4px;"><div style="width:5px;height:5px;border-radius:50%;background:#34d399;opacity:0.4;"></div></td>
-                  <td style="padding: 0 4px;"><div style="width:9px;height:9px;border-radius:50%;background:#f87171;opacity:0.5;"></div></td>
+                  <td width="56" height="56" bgcolor="#162032" style="background-color:#162032;width:56px;height:56px;border-radius:14px;text-align:center;vertical-align:middle;border:1px solid #1e3a58">
+                    <span style="font-size:26px;line-height:56px;display:block">&#127881;</span>
+                  </td>
                 </tr>
               </table>
-
-              <!-- Icon -->
-              <div style="
-                display: inline-block;
-                width: 68px; height: 68px;
-                background-color: rgba(52,211,153,0.1);
-                border: 1px solid rgba(52,211,153,0.28);
-                border-radius: 18px;
-                text-align: center; line-height: 68px;
-                font-size: 30px;
-                margin-bottom: 22px;
-              ">🎉</div>
-
-              <!-- Badge -->
-              <div style="margin-bottom: 16px;">
-                <span style="
-                  display: inline-block;
-                  background-color: rgba(52,211,153,0.1);
-                  border: 1px solid rgba(52,211,153,0.28);
-                  border-radius: 99px;
-                  padding: 4px 14px;
-                  font-size: 12px;
-                  font-weight: 600;
-                  color: #34d399;
-                  letter-spacing: 0.3px;
-                ">Account Activated</span>
-              </div>
-
-              <h1 style="
-                font-family: Georgia, serif;
-                font-size: 28px;
-                color: #f0f0f8;
-                margin: 0 0 12px 0;
-                letter-spacing: -0.5px;
-                line-height: 1.25;
-              ">Welcome aboard, {{ first_name | default('there') }}! 👋</h1>
-
-              <p style="
-                font-size: 15px;
-                color: #8b8b9e;
-                line-height: 1.7;
-                margin: 0;
-              ">
-                You're all set. Here are your account details — keep them safe.
-              </p>
+              <table cellpadding="0" cellspacing="0" border="0" style="margin:0 auto 16px">
+                <tr>
+                  <td bgcolor="#0d2e1a" style="background-color:#0d2e1a;border-radius:99px;border:1px solid #166534;padding:4px 14px">
+                    <span style="font-family:Arial,Helvetica,sans-serif;font-size:11px;font-weight:bold;color:#4ade80;letter-spacing:0.5px;text-transform:uppercase">Account Activated</span>
+                  </td>
+                </tr>
+              </table>
+              <h1 style="margin:0 0 10px;font-family:Georgia,'Times New Roman',serif;font-size:26px;color:#f8fafc;font-weight:normal;letter-spacing:-0.4px;line-height:1.25">Welcome, {{ full_name | default('there') }}!</h1>
+              <p style="margin:0;font-size:14px;color:#94a3b8;line-height:1.7;max-width:380px;margin-left:auto;margin-right:auto">Your account is ready. Here are your account details — keep them safe.</p>
             </td>
           </tr>
 
-          <!-- Account details card -->
+          <!-- Account Details -->
           <tr>
-            <td style="padding: 32px 48px;">
-              <table width="100%" cellpadding="0" cellspacing="0" style="
-                background-color: #111116;
-                border: 1px solid #1e1e28;
-                border-radius: 14px;
-                overflow: hidden;
-              ">
-                <!-- Name -->
+            <td class="body-pad" style="padding:32px 48px 0;background-color:#0c1929">
+              <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#050c18;border:1px solid #1e3a58;border-radius:10px;overflow:hidden">
+
+                <!-- Full Name -->
                 <tr>
-                  <td style="padding: 18px 24px; border-bottom: 1px solid #1e1e28;">
-                    <table width="100%" cellpadding="0" cellspacing="0">
+                  <td style="padding:16px 20px;border-bottom:1px solid #1e3a58">
+                    <table width="100%" cellpadding="0" cellspacing="0" border="0">
                       <tr>
                         <td>
-                          <p style="margin:0 0 3px 0;font-size:11px;color:#4a4a5a;text-transform:uppercase;letter-spacing:0.8px;font-weight:600;">Full Name</p>
-                          <p style="margin:0;font-size:15px;color:#f0f0f8;font-weight:600;">{{ full_name | default('—') }}</p>
+                          <p style="margin:0 0 3px;font-family:Arial,sans-serif;font-size:10px;font-weight:bold;color:#94a3b8;text-transform:uppercase;letter-spacing:0.7px">Full Name</p>
+                          <p style="margin:0;font-family:Arial,sans-serif;font-size:15px;font-weight:bold;color:#e2e8f0">{{ full_name | default('—') }}</p>
                         </td>
-                        <td align="right">
-                          <div style="
-                            width: 34px; height: 34px;
-                            background: linear-gradient(135deg, rgba(99,102,241,0.15), rgba(99,102,241,0.05));
-                            border: 1px solid rgba(99,102,241,0.25);
-                            border-radius: 9px;
-                            text-align: center; line-height: 34px;
-                            font-size: 15px;
-                          ">👤</div>
+                        <td width="36" align="right" valign="middle">
+                          <span style="font-size:20px">&#128100;</span>
                         </td>
                       </tr>
                     </table>
@@ -152,22 +86,15 @@
 
                 <!-- Email -->
                 <tr>
-                  <td style="padding: 18px 24px; border-bottom: 1px solid #1e1e28;">
-                    <table width="100%" cellpadding="0" cellspacing="0">
+                  <td style="padding:16px 20px;border-bottom:1px solid #1e3a58">
+                    <table width="100%" cellpadding="0" cellspacing="0" border="0">
                       <tr>
                         <td>
-                          <p style="margin:0 0 3px 0;font-size:11px;color:#4a4a5a;text-transform:uppercase;letter-spacing:0.8px;font-weight:600;">Email Address</p>
-                          <p style="margin:0;font-size:15px;color:#818cf8;font-weight:600;">{{ user_email | default('—') }}</p>
+                          <p style="margin:0 0 3px;font-family:Arial,sans-serif;font-size:10px;font-weight:bold;color:#94a3b8;text-transform:uppercase;letter-spacing:0.7px">Email Address</p>
+                          <p style="margin:0;font-family:Arial,sans-serif;font-size:15px;font-weight:bold;color:#60a5fa">{{ user_email | default('—') }}</p>
                         </td>
-                        <td align="right">
-                          <div style="
-                            width: 34px; height: 34px;
-                            background: linear-gradient(135deg, rgba(99,102,241,0.15), rgba(99,102,241,0.05));
-                            border: 1px solid rgba(99,102,241,0.25);
-                            border-radius: 9px;
-                            text-align: center; line-height: 34px;
-                            font-size: 15px;
-                          ">✉️</div>
+                        <td width="36" align="right" valign="middle">
+                          <span style="font-size:20px">&#9993;</span>
                         </td>
                       </tr>
                     </table>
@@ -176,76 +103,49 @@
 
                 <!-- User ID -->
                 <tr>
-                  <td style="padding: 18px 24px;">
-                    <table width="100%" cellpadding="0" cellspacing="0">
+                  <td style="padding:16px 20px">
+                    <table width="100%" cellpadding="0" cellspacing="0" border="0">
                       <tr>
                         <td>
-                          <p style="margin:0 0 3px 0;font-size:11px;color:#4a4a5a;text-transform:uppercase;letter-spacing:0.8px;font-weight:600;">User ID</p>
-                          <p style="margin:0;font-size:13px;color:#8b8b9e;font-family:Courier New, monospace;letter-spacing:0.5px;">{{ user_id | default('—') }}</p>
+                          <p style="margin:0 0 3px;font-family:Arial,sans-serif;font-size:10px;font-weight:bold;color:#94a3b8;text-transform:uppercase;letter-spacing:0.7px">User ID</p>
+                          <p style="margin:0;font-family:'Courier New',Courier,monospace;font-size:14px;color:#94a3b8;letter-spacing:0.5px">{{ user_id | default('—') }}</p>
                         </td>
-                        <td align="right">
-                          <div style="
-                            width: 34px; height: 34px;
-                            background: linear-gradient(135deg, rgba(251,191,36,0.12), rgba(251,191,36,0.04));
-                            border: 1px solid rgba(251,191,36,0.22);
-                            border-radius: 9px;
-                            text-align: center; line-height: 34px;
-                            font-size: 15px;
-                          ">🪪</div>
+                        <td width="36" align="right" valign="middle">
+                          <span style="font-size:20px">&#127987;</span>
                         </td>
                       </tr>
                     </table>
                   </td>
                 </tr>
+
               </table>
             </td>
           </tr>
 
           <!-- CTA -->
           <tr>
-            <td align="center" style="padding: 0 48px 36px;">
-              <a href="{{ dashboard_url | default('#') }}" style="
-                display: inline-block;
-                padding: 15px 52px;
-                background: linear-gradient(135deg, #6366f1, #818cf8);
-                color: #ffffff;
-                text-decoration: none;
-                border-radius: 12px;
-                font-size: 15px;
-                font-weight: 700;
-                letter-spacing: 0.1px;
-              ">Get Started →</a>
+            <td class="body-pad" style="padding:28px 48px 32px;background-color:#0c1929;text-align:center">
+              <table cellpadding="0" cellspacing="0" border="0" style="margin:0 auto">
+                <tr>
+                  <td bgcolor="#22c55e" style="background-color:#22c55e;border-radius:8px">
+                    <a href="#" target="_blank" style="display:inline-block;padding:15px 44px;color:#ffffff;font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:bold;text-decoration:none;border-radius:8px;white-space:nowrap">Go to Login &#8594;</a>
+                  </td>
+                </tr>
+              </table>
             </td>
           </tr>
 
-          <!-- Divider -->
+          <!-- Footer -->
           <tr>
-            <td style="padding: 0 48px;">
-              <div style="height:1px;background:#1e1e28;"></div>
-            </td>
-          </tr>
-
-          <!-- Footer note -->
-          <tr>
-            <td style="padding: 22px 48px; text-align: center;">
-              <p style="font-size: 12px; color: #3a3a4a; margin: 0 0 5px 0;">
-                If you didn't create this account, please
-                <a href="{{ support_url | default('#') }}" style="color:#818cf8;text-decoration:none;">contact support</a> immediately.
-              </p>
-              <p style="font-size: 12px; color: #3a3a4a; margin: 0;">
-                &copy; 2025 {{ app_name | default('MyApp') }} &nbsp;&middot;&nbsp;
-                <a href="#" style="color:#4a4a6a;text-decoration:none;">Privacy</a>
-                &nbsp;&middot;&nbsp;
-                <a href="#" style="color:#4a4a6a;text-decoration:none;">Unsubscribe</a>
-              </p>
+            <td class="ftr" bgcolor="#050c18" style="background-color:#050c18;padding:18px 48px;text-align:center;border-top:1px solid #1e3a58;border-radius:0 0 16px 16px">
+              <p style="margin:0 0 4px;font-family:Arial,sans-serif;font-size:12px;color:#94a3b8;line-height:1.6">If you didn't create this account, <a href="#" style="color:#ef4444;text-decoration:none;font-weight:bold">contact support immediately</a>.</p>
+              <p style="margin:0;font-family:Arial,sans-serif;font-size:12px;color:#94a3b8">&copy; 2025 AuthDemo &nbsp;&middot;&nbsp; <a href="#" style="color:#64748b;text-decoration:none">Privacy</a> &nbsp;&middot;&nbsp; <a href="#" style="color:#64748b;text-decoration:none">Help</a></p>
             </td>
           </tr>
 
         </table>
-
       </td>
     </tr>
   </table>
-
 </body>
 </html>

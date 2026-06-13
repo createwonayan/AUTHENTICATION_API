@@ -56,7 +56,9 @@ class JWTConfig:
     """
     SECRET_KEY:str = os.environ.get("JWTSECRETKEY")
     ALGORITHM:str = os.environ.get("JWTALGORITHM")
-    ACCESS_TOKEN_EXPIRE_MINUTES:int = int(os.environ.get("JWTTOKENEXPIRATIONMINUTES", 30))
+    ACCESS_TOKEN_EXPIRE_MINUTES:int = int(os.environ.get("JWTTOKENEXPIRATIONMINUTES", 15))
+    CHALLENGE_TOKEN_EXPIRE_MINUTES: int = int(os.environ.get("JWTCHALLENGETOKENEXPIRATIONMINUTES", 30))
+    OTP_EXPIRE_MINUTES:int = int(os.environ.get("JWTOTPTOKENEXPIRATIONMINUTES", 30))
     REFRESH_TOKEN_EXPIRE_MINUTES:int = int(os.environ.get("JWTREFRESHTOKENEXPIRATIONMINUTES", 15))
 
 EMAIL_VERIFICATION_BASEURL ='https://authentication-five-indol.vercel.app/pages/auth'

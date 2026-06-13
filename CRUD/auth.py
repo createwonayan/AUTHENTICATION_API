@@ -156,4 +156,8 @@ RETURNING  sd.last_updated
 ;
     """
 
-
+mark_pending_as_used = """
+UPDATE auth.pending_user_registration
+SET is_token_used = TRUE, last_updated_at = NOW()
+WHERE token_id = %s;
+"""

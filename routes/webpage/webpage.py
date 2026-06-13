@@ -19,12 +19,11 @@ class HTMLException(HTTPException):
         self.html_path = html_path
         super().__init__(status_code=status_code)
 
-
 def validate_token(purpose, file_name):
     def wrapper(token: str = Query()) :
         try:
             logger.info(token)
-            payload = AccessTokenService.validated_set_password_token(token=token,dbConn=DBConn(),purpose=purpose)
+            payload = AccessTokenService.validate_token(token=token,dbConn=DBConn(),purpose=purpose)
             logger.info(f"PAYLOAD::{payload}")
 
             if not payload or payload.get("purpose") not in VALID_PURPOSES:
@@ -38,10 +37,12 @@ def validate_token(purpose, file_name):
         )
     return wrapper
 
-@router.get("/setpassword")
+@router.get("/set-password")
 async def set_password_page(page: str = Depends(validate_token(AllowedTokenPurpose.SIGN_UP,'set_password.html'))):
+    # Initial password setup
     return page
 
 @router.get("/reset-password")
 async def reset_password(page: str = Depends(validate_token(AllowedTokenPurpose.PASSWORD_RESET,'reset_password.html'))):
+    # Password Reset
     return page
